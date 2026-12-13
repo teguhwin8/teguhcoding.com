@@ -18,7 +18,7 @@ export function Navigation() {
 
   const navItems = [
     { href: "/about", label: "About" },
-    { href: "/jasa-pembuatan-website", label: "Services" },
+    { href: "/jasa-pembuatan-website", label: "Layanan" },
     { href: "/experience", label: "Experience" },
     { href: "/projects", label: "Projects" },
     { href: "/education", label: "Education" },
@@ -64,7 +64,7 @@ export function Navigation() {
               href="/contact"
               className="bg-[var(--text)] text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Hire me
+              Konsultasi
             </Link>
           </div>
 
@@ -113,7 +113,7 @@ export function Navigation() {
                   className="block w-full text-center bg-[var(--text)] text-white text-xs font-semibold px-4 py-2.5 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Hire me
+                  Konsultasi gratis
                 </Link>
               </div>
             </div>
