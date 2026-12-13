@@ -5,11 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LuGithub, LuLinkedin, LuTwitter } from "react-icons/lu";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { WHATSAPP_URL } from "@/lib/chatbot/constants";
-
-const WHATSAPP_CONSULT_URL = `${WHATSAPP_URL}?text=${encodeURIComponent(
-  "Halo Mas Teguh, saya mau tanya soal pembuatan website untuk usaha saya."
-)}`;
+import { WHATSAPP_CONSULT_URL } from "@/lib/chatbot/constants";
 
 export function Hero() {
   return (

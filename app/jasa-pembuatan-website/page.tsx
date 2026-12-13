@@ -5,13 +5,14 @@ import { JsonLd } from "@/components/json-ld";
 import { FaqSection } from "@/components/faq-section";
 import { services, terms } from "@/lib/chatbot/knowledge";
 import { projects } from "@/lib/projects";
-import { CONTACT, ORGANIZATION, SITE_URL, pageMetadata } from "@/lib/seo";
+import { WHATSAPP_CONSULT_URL } from "@/lib/chatbot/constants";
+import { ORGANIZATION, SITE_URL, pageMetadata } from "@/lib/seo";
 
 const PATH = "/jasa-pembuatan-website";
 const DESCRIPTION =
-  "Jasa pembuatan website dan aplikasi web dari Yogyakarta: company profile, website sekolah, toko online, aplikasi custom, dan keamanan website. Konsultasi gratis.";
+  "Daftar harga jasa pembuatan website dari Yogyakarta: landing page mulai Rp1,5 juta, company profile, website sekolah, toko online, dan keamanan website. Konsultasi gratis.";
 
-const TITLE = "Jasa Pembuatan Website & Aplikasi Web | PT Kreasi Web Nusantara";
+const TITLE = "Harga Jasa Pembuatan Website & Aplikasi di Yogyakarta | Teguh Widodo";
 
 export const metadata: Metadata = {
   ...pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH }),
@@ -39,14 +40,19 @@ const steps = [
 
 const faq = [
   {
-    question: "Berapa biaya pembuatan website di PT Kreasi Web Nusantara?",
+    question: "Berapa biaya pembuatan website?",
     answer:
-      "Biaya tergantung jenis website dan fitur yang dibutuhkan. Harga final ditentukan setelah kebutuhan jelas, dan konsultasi awal gratis. Hubungi lewat WhatsApp untuk mendapatkan kisaran harga sesuai kebutuhan Anda.",
+      "Kisarannya: landing page Rp1,5–3 juta, company profile Rp3,5–7 juta, website sekolah Rp4–8 juta, dan toko online Rp7–15 juta. Angka pastinya tergantung jumlah halaman dan fitur, dan baru ditentukan setelah kebutuhan jelas. Konsultasi awalnya gratis.",
   },
   {
     question: "Apa saja yang sudah termasuk dalam paket pembuatan website?",
     answer:
       "Tampilan responsif untuk HP dan desktop, SSL, SEO dasar, panduan singkat cara mengelola isi, dan garansi perbaikan bug 30 hari setelah serah terima.",
+  },
+  {
+    question: "Siapa PT Kreasi Web Nusantara?",
+    answer:
+      "Badan usaha yang saya (Teguh Widodo) pimpin untuk menagih proyek secara resmi. Jadi ada invoice dan kuitansi atas nama perusahaan, tapi yang Anda ajak bicara dan yang mengerjakan tetap saya sendiri.",
   },
   {
     question: "Apakah harga sudah termasuk hosting dan domain?",
@@ -128,30 +134,33 @@ export default function JasaPembuatanWebsite() {
         {/* Header */}
         <div className="mb-14 max-w-3xl">
           <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
-            PT Kreasi Web Nusantara
+            Teguh Widodo · PT Kreasi Web Nusantara
           </p>
           <h1 className="text-4xl font-semibold text-[var(--text)] tracking-tight mb-4">
             Jasa Pembuatan Website & Aplikasi Web
           </h1>
-          <p className="text-[var(--text-muted)] leading-relaxed mb-8">
-            PT Kreasi Web Nusantara adalah jasa pembuatan website dan aplikasi web dari
-            Yogyakarta yang dipimpin oleh{" "}
+          <p className="text-[var(--text-muted)] leading-relaxed mb-4">
+            Saya{" "}
             <Link href="/about" className="underline underline-offset-2">
               Teguh Widodo
             </Link>
-            , Senior Software Engineer yang berpengalaman sejak 2018. Mulai dari landing page,
-            company profile, website sekolah, toko online, hingga aplikasi custom, keamanan
-            website, dan perawatan rutin.
+            , developer di Yogyakarta yang membuat website sejak 2018. Landing page, company
+            profile, website sekolah, toko online, sampai aplikasi custom, termasuk keamanan
+            dan perawatannya setelah jadi.
+          </p>
+          <p className="text-[var(--text-muted)] leading-relaxed mb-8">
+            Tagihan dan kuitansi resmi diterbitkan atas nama PT Kreasi Web Nusantara, perusahaan
+            yang saya pimpin. Yang Anda ajak bicara dan yang mengerjakan tetap saya sendiri.
           </p>
           <div className="flex flex-wrap gap-3">
             <a
-              href={CONTACT.whatsappUrl}
+              href={WHATSAPP_CONSULT_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary"
             >
               <MessageCircle size={15} />
-              Mulai konsultasi gratis
+              Konsultasi gratis via WhatsApp
             </a>
             <Link href="/projects" className="btn-secondary">
               Lihat portfolio
@@ -166,7 +175,7 @@ export default function JasaPembuatanWebsite() {
             id="layanan-heading"
             className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6"
           >
-            Layanan
+            Layanan & kisaran harga
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {services.map((group) => (
@@ -174,15 +183,27 @@ export default function JasaPembuatanWebsite() {
                 <h3 className="text-base font-semibold text-[var(--text)] mb-3">
                   {group.category}
                 </h3>
-                <ul className="space-y-2 text-sm text-[var(--text-muted)] leading-relaxed list-disc pl-5">
+                <ul className="divide-y divide-[var(--border)] text-sm leading-relaxed">
                   {group.items.map((item) => (
-                    <li key={item.name}>{item.name}</li>
+                    <li
+                      key={item.name}
+                      className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <span className="text-[var(--text-muted)]">{item.name}</span>
+                      <span className="font-medium text-[var(--text)]">
+                        {item.price}
+                      </span>
+                    </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
           <ul className="mt-6 space-y-1 text-sm text-[var(--text-muted)]">
+            <li>
+              Angka di atas kisaran. Harga final ditulis di penawaran setelah kebutuhan Anda
+              jelas.
+            </li>
             {included.map((t) => (
               <li key={t}>{t}</li>
             ))}
@@ -247,7 +268,7 @@ export default function JasaPembuatanWebsite() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <a
-              href={CONTACT.whatsappUrl}
+              href={WHATSAPP_CONSULT_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary"
