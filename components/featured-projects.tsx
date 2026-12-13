@@ -13,17 +13,17 @@ export function FeaturedProjects() {
         <div className="flex items-end justify-between mb-12">
           <div>
             <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
-              Work
+              Portfolio
             </p>
             <h2 className="text-3xl font-semibold text-[var(--text)] tracking-tight">
-              Featured Projects
+              Contoh hasil kerja
             </h2>
           </div>
           <Link
             href="/projects"
             className="hidden md:inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
           >
-            All projects
+            Semua proyek
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -83,7 +83,7 @@ export function FeaturedProjects() {
                           className="btn-primary text-xs py-2 px-4"
                         >
                           <ExternalLink size={13} />
-                          Live Demo
+                          Lihat situsnya
                         </a>
                       )}
                     </div>
@@ -96,7 +96,7 @@ export function FeaturedProjects() {
 
         <div className="mt-8 text-center md:hidden">
           <Link href="/projects" className="btn-secondary text-sm">
-            Semua projects
+            Semua proyek
             <ArrowRight size={14} />
           </Link>
         </div>

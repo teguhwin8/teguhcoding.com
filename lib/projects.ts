@@ -1,5 +1,26 @@
 export const projects = [
   {
+    id: 5,
+    title: "Sementigaroda Web",
+    description:
+      "Website perusahaan modern yang dibangun dengan Next.js dan Tailwind CSS",
+    longDescription:
+      "Website perusahaan Sementigaroda dibuat untuk mencerminkan profesionalisme dan semangat inovasi perusahaan. Website ini memiliki bagian interaktif, animasi dengan Framer Motion, dan desain responsif dengan Tailwind CSS. Dengan fokus pada kecepatan dan SEO, website ini membantu perusahaan menampilkan produk dan layanannya secara efektif sekaligus meningkatkan keterlibatan pengunjung.\n\nFitur utama:\n  - Animasi dan transisi dinamis\n  - Galeri produk interaktif\n  - Halaman yang dioptimalkan untuk SEO\n  - Desain responsif dan ramah perangkat mobile\n  - Waktu muat yang cepat\n  - Formulir kontak yang aman",
+    features: [
+      "Animasi dan transisi dinamis",
+      "Galeri produk interaktif",
+      "Konten yang dioptimalkan untuk SEO",
+      "Desain responsif",
+      "Performa muat yang cepat",
+      "Formulir kontak yang aman",
+    ],
+    image: "/sementigaroda.com.jpg",
+    link: "/projects/sementigaroda",
+    slug: "sementigaroda",
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    demo: "https://sementigaroda.com",
+  },
+  {
     id: 6,
     title: "Quran Online Indonesia",
     description:
@@ -47,26 +68,5 @@ export const projects = [
       "Jest",
     ],
     demo: "https://travl.co.id",
-  },
-  {
-    id: 5,
-    title: "Sementigaroda Web",
-    description:
-      "Website perusahaan modern yang dibangun dengan Next.js dan Tailwind CSS",
-    longDescription:
-      "Website perusahaan Sementigaroda dibuat untuk mencerminkan profesionalisme dan semangat inovasi perusahaan. Website ini memiliki bagian interaktif, animasi dengan Framer Motion, dan desain responsif dengan Tailwind CSS. Dengan fokus pada kecepatan dan SEO, website ini membantu perusahaan menampilkan produk dan layanannya secara efektif sekaligus meningkatkan keterlibatan pengunjung.\n\nFitur utama:\n  - Animasi dan transisi dinamis\n  - Galeri produk interaktif\n  - Halaman yang dioptimalkan untuk SEO\n  - Desain responsif dan ramah perangkat mobile\n  - Waktu muat yang cepat\n  - Formulir kontak yang aman",
-    features: [
-      "Animasi dan transisi dinamis",
-      "Galeri produk interaktif",
-      "Konten yang dioptimalkan untuk SEO",
-      "Desain responsif",
-      "Performa muat yang cepat",
-      "Formulir kontak yang aman",
-    ],
-    image: "/sementigaroda.com.jpg",
-    link: "/projects/sementigaroda",
-    slug: "sementigaroda",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
-    demo: "https://sementigaroda.com",
   },
 ];

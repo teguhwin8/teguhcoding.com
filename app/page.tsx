@@ -3,6 +3,7 @@ import { Hero } from "@/components/hero";
 import { FeaturedProjects } from "@/components/featured-projects";
 import { LatestBlog } from "@/components/latest-blog";
 import { MarqueeBar } from "@/components/marquee-bar";
+import { WhyMe } from "@/components/why-me";
 import { getAllPosts } from "@/lib/markdown";
 import { JsonLd } from "@/components/json-ld";
 import { ORGANIZATION, PERSON, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
@@ -58,6 +59,7 @@ export default async function Home() {
       <JsonLd data={homeJsonLd} />
       <Hero />
       <MarqueeBar />
+      <WhyMe />
       <FeaturedProjects />
       <LatestBlog posts={latestPosts} />
     </div>

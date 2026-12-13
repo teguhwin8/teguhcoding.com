@@ -1,16 +1,15 @@
 export function MarqueeBar() {
   const items = [
+    "Landing page",
+    "Company profile",
+    "Website sekolah & PPDB",
+    "Toko online",
+    "Aplikasi web custom",
+    "Pembersihan website dari judol",
+    "Perawatan bulanan",
     "Next.js",
+    "Laravel",
     "React",
-    "TypeScript",
-    "NestJS",
-    "Tailwind CSS",
-    "PostgreSQL",
-    "6+ Years Experience",
-    "Open to Work",
-    "Frontend",
-    "Fullstack",
-    "Web Development",
   ];
 
   // Duplicate for seamless loop
