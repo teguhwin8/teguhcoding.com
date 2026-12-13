@@ -7,18 +7,18 @@ import { getAllPosts } from "@/lib/markdown";
 import { JsonLd } from "@/components/json-ld";
 import { ORGANIZATION, PERSON, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
 
+const HOME_TITLE =
+  "Teguh Widodo — Jasa Pembuatan Website untuk Usaha & Sekolah, Yogyakarta";
 const HOME_DESCRIPTION =
-  "Portfolio Teguh Widodo — Senior Software Engineer dengan 6+ tahun pengalaman di Next.js, React, NestJS. Lihat project, pengalaman kerja, dan blog.";
+  "Company profile, toko online, dan website sekolah yang cepat dan bisa dikelola sendiri. Dikerjakan langsung oleh Teguh Widodo di Yogyakarta. Konsultasi gratis.";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: "Teguh Widodo — Senior Software Engineer & Web Developer",
+    title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     path: "/",
-    ogDescription:
-      "Portfolio Teguh Widodo — Senior Software Engineer dengan 6+ tahun pengalaman membangun aplikasi web scalable.",
   }),
-  title: { absolute: "Teguh Widodo — Senior Software Engineer & Web Developer" },
+  title: { absolute: HOME_TITLE },
 };
 
 const homeJsonLd = {
