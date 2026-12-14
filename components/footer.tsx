@@ -40,6 +40,14 @@ export function Footer() {
                 </a>
               ))}
             </div>
+
+            {/* Market Backlink publisher badge (sitewide footer) */}
+            <div className="mt-5 w-full max-w-[180px]">
+              <a href="https://marketbacklink.com/">
+                {/* eslint-disable-next-line @next/next/no-img-element -- external verification badge; keep the original src untouched */}
+                <img decoding="async" title="Market Backlink" src="https://marketbacklink.com/images/Badge_Verified_MarketBacklink-768.webp" alt="Market Backlink" width="100%" height="auto" />
+              </a>
+            </div>
           </div>
 
           {/* Links */}
