@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchPosts } from "@/lib/cms";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 
 export async function GET(request: NextRequest) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const { searchParams } = new URL(request.url);
   const query = searchParams.get("q") ?? "";
+  const requestedLocale = searchParams.get("locale");
+  const locale = isLocale(requestedLocale) ? requestedLocale : DEFAULT_LOCALE;
 
   if (!query.trim()) {
     const response = NextResponse.json([]);
@@ -15,7 +18,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const posts = await searchPosts(query);
+    const posts = await searchPosts(locale, query);
 
     const response = NextResponse.json(posts);
     response.headers.set("x-request-id", requestId);

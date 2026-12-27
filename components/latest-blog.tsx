@@ -4,13 +4,19 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PostSummary } from "@/lib/cms";
+import { localePath, type Locale } from "@/lib/i18n";
 import ArticleCard from "@/components/article-card";
 
 interface LatestBlogProps {
+  locale: Locale;
   posts: PostSummary[];
 }
 
-export function LatestBlog({ posts }: LatestBlogProps) {
+export function LatestBlog({ locale, posts }: LatestBlogProps) {
+  // Nothing translated yet: leave the section out instead of showing it empty.
+  if (locale === "en" && posts.length === 0) return null;
+  const blogPath = localePath(locale, "/blog");
+
   return (
     <section className="py-20 px-6 border-t border-[var(--border)] bg-[var(--surface)]">
       <div className="max-w-6xl mx-auto">
@@ -25,7 +31,7 @@ export function LatestBlog({ posts }: LatestBlogProps) {
           </div>
           {posts.length > 0 && (
             <Link
-              href="/blog"
+              href={blogPath}
               className="hidden md:inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
             >
               All articles
@@ -45,14 +51,14 @@ export function LatestBlog({ posts }: LatestBlogProps) {
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: index * 0.07 }}
                 >
-                  <ArticleCard post={post} priority={index === 0} />
+                  <ArticleCard locale={locale} post={post} priority={index === 0} />
                 </motion.div>
               ))}
             </div>
 
             <div className="mt-10 text-center md:hidden">
-              <Link href="/blog" className="btn-secondary text-sm">
-                Semua artikel
+              <Link href={blogPath} className="btn-secondary text-sm">
+                {locale === "id" ? "Semua artikel" : "All articles"}
                 <ArrowRight size={14} />
               </Link>
             </div>

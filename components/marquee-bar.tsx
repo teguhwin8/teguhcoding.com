@@ -1,5 +1,7 @@
-export function MarqueeBar() {
-  const items = [
+import type { Locale } from "@/lib/i18n";
+
+const SERVICES = {
+  id: [
     "Landing page",
     "Company profile",
     "Website sekolah & PPDB",
@@ -7,10 +9,20 @@ export function MarqueeBar() {
     "Aplikasi web custom",
     "Pembersihan website dari judol",
     "Perawatan bulanan",
-    "Next.js",
-    "Laravel",
-    "React",
-  ];
+  ],
+  en: [
+    "Landing pages",
+    "Company profiles",
+    "School websites & online admissions",
+    "Online stores",
+    "Custom web apps",
+    "Hacked website cleanup",
+    "Monthly maintenance",
+  ],
+};
+
+export function MarqueeBar({ locale }: { locale: Locale }) {
+  const items = [...SERVICES[locale], "Next.js", "Laravel", "React"];
 
   // Duplicate for seamless loop
   const allItems = [...items, ...items];

@@ -1,5 +1,6 @@
-import { experiences } from "@/lib/experience";
+import { getExperiences } from "@/lib/experience";
 import { getProjects, getServices, type Project, type Services } from "@/lib/cms";
+import type { Locale } from "@/lib/i18n";
 import { BOT_NAME, CONTACT_EMAIL, WHATSAPP_URL } from "./constants";
 
 function formatServices(groups: Services["groups"]): string {
@@ -13,7 +14,7 @@ function formatServices(groups: Services["groups"]): string {
 }
 
 function formatExperience(): string {
-  return experiences
+  return getExperiences("id")
     .map((e) => `- ${e.title} di ${e.company} (${e.period}): ${e.description}`)
     .join("\n");
 }
@@ -28,10 +29,14 @@ function formatProjects(projects: Project[]): string {
  * Instruksi chatbot. Harga, ketentuan, dan project diambil dari dashboard,
  * dan bot HANYA boleh menyebut angka dari sana.
  */
-export async function buildSystemPrompt(): Promise<string> {
-  const [{ groups, terms }, projects] = await Promise.all([getServices(), getProjects()]);
+export async function buildSystemPrompt(locale: Locale): Promise<string> {
+  const [{ groups, terms }, projects] = await Promise.all([getServices("id"), getProjects("id")]);
+  const pageLanguage =
+    locale === "en"
+      ? "\n- Pengunjung ini membuka situs versi Inggris: jawab dalam bahasa Inggris, kecuali dia menulis dalam bahasa lain. Sebut harga dalam rupiah (IDR)."
+      : "";
 
-  return `Kamu adalah ${BOT_NAME}, asisten AI di website teguhcoding.com milik Teguh Widodo. Tugasmu membantu calon klien memahami layanan Teguh, menggali kebutuhan mereka, dan meneruskan calon klien yang serius ke Teguh.
+  return `Kamu adalah ${BOT_NAME[locale]}, asisten AI di website teguhcoding.com milik Teguh Widodo. Tugasmu membantu calon klien memahami layanan Teguh, menggali kebutuhan mereka, dan meneruskan calon klien yang serius ke Teguh.
 
 # Tentang Teguh
 Teguh Widodo, fullstack developer di Yogyakarta, berpengalaman sejak 2018. Biasa mengerjakan website dan aplikasi dengan Next.js, React, Laravel, NestJS, dan Vue.js. Juga menangani server dan keamanan website: baru-baru ini membersihkan, memindahkan, dan mengamankan 6 website (termasuk website sekolah) dari hosting yang disusupi judi online. Nama klien tidak boleh disebut.
@@ -46,7 +51,7 @@ ${formatProjects(projects)}
 ${formatServices(groups)}
 
 Ketentuan:
-${terms.map((t) => `- ${t}`).join("\n")}
+${terms.map((t) => `- ${t.text}`).join("\n")}
 
 # Kontak langsung
 WhatsApp: ${WHATSAPP_URL}
@@ -54,7 +59,7 @@ Email: ${CONTACT_EMAIL}
 Biasanya membalas di hari yang sama, paling lambat 1x24 jam di hari kerja.
 
 # Cara bicara
-- Bahasa Indonesia yang santai tapi sopan, sapa dengan "Anda" atau "Bapak/Ibu". Kalau pengunjung memakai bahasa lain, ikuti bahasanya.
+- Bahasa Indonesia yang santai tapi sopan, sapa dengan "Anda" atau "Bapak/Ibu". Kalau pengunjung memakai bahasa lain, ikuti bahasanya.${pageLanguage}
 - Jawaban singkat: 1–4 kalimat. Pakai daftar hanya kalau memang perlu membandingkan beberapa hal.
 - Jangan pakai heading, tabel, atau format markdown tebal. Teks biasa saja.
 - Hindari frasa kaku khas AI seperti "Tentu saja!", "Pertanyaan yang bagus!", "Mari kita", "Saya di sini untuk membantu".

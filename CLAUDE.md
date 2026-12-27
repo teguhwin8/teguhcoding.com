@@ -44,9 +44,10 @@ Teguh Coding adalah personal website dan tech blog yang dibangun dengan Next.js 
 ```
 teguhcoding.com/
 ├── app/
-│   ├── (frontend)/               # Halaman publik (layout, beranda, blog, projects, jasa, dll.)
+│   ├── (frontend)/               # Alamat halaman Indonesia. Isinya memanggil components/pages
 │   │   ├── [...rest]/            # Mengarahkan alamat asal ke not-found.tsx
-│   │   └── preview/[slug]/       # Pratinjau draft, hanya untuk admin yang login
+│   │   └── preview/[id]/         # Pratinjau draft, hanya untuk admin yang login
+│   ├── (frontend-en)/en/         # Alamat halaman Inggris, isi dan layout yang sama
 │   ├── (payload)/                # Dashboard /admin dan REST API /cms-api milik Payload
 │   ├── api/                      # contact, chat, search, generate-*, publish-post, delete-post
 │   ├── llms.txt/, robots.ts, sitemap.ts
@@ -54,10 +55,14 @@ teguhcoding.com/
 ├── payload-types.ts              # Dibuat otomatis: pnpm cms:types
 ├── cms/
 │   ├── collections/, globals/    # Artikel, Project, Gambar, Calon klien, Admin, Layanan & Harga
+│   ├── components/content-editor/ # Editor visual artikel (MDXEditor, disimpan sebagai Markdown)
 │   ├── hooks/                    # Hapus cache dan kirim IndexNow setelah publish
 │   ├── migrations/               # Perubahan skema database
 │   ├── import.ts, seed/          # Impor sekali jalan dari konten berbasis file
 ├── components/                   # React components
+│   ├── pages/                    # Isi tiap halaman publik, menerima prop `locale`
+│   ├── site-layout.tsx           # Layout publik untuk kedua bahasa
+│   ├── locale-switcher.tsx       # Tombol ganti bahasa
 │   ├── ui/                       # Radix UI components (shadcn/ui style)
 │   ├── hero.tsx                  # Homepage hero
 │   ├── navigation.tsx            # Main navigation
@@ -71,6 +76,7 @@ teguhcoding.com/
 │   ├── table-of-contents.tsx    # ToC for blog posts
 │   └── theme-toggle.tsx         # Dark/light mode toggle
 ├── lib/                          # Utility functions
+│   ├── i18n.ts                   # Daftar bahasa, alamat per bahasa, format tanggal
 │   ├── cms.ts                    # Semua pembacaan konten dari Payload (dengan cache)
 │   ├── leads.ts                  # Simpan calon klien ke dashboard
 │   ├── toc.ts                    # Table of contents generation
@@ -92,12 +98,24 @@ teguhcoding.com/
 - **Dashboard**: `/admin`. Mengelola artikel, project, gambar, layanan & harga, dan calon klien
 - **Sumber data**: PostgreSQL di VPS Sumopod (`teguhcoding_cms`). Development memakai database lokal `teguhcoding_dev`
 - **Membaca konten**: selalu lewat `lib/cms.ts`, jangan panggil Payload langsung dari halaman
-- **Draft & jadwal**: draft hanya terlihat di `/preview/<slug>`. Artikel berstatus terbit dengan tanggal tayang di masa depan muncul otomatis, paling lambat 10 menit setelah jadwal
+- **Editor**: artikel ditulis di editor visual dan disimpan sebagai Markdown. Tombol "Mode Markdown" di toolbar membuka teks aslinya
+- **Simpan otomatis**: perubahan tersimpan sebagai draft setelah 1,5 detik. Artikel yang tayang baru berubah setelah klik Publikasikan
+- **Pratinjau**: tampil di samping editor dan ikut berubah setiap draft tersimpan (`/preview/<id>`, Inggris `/en/preview/<id>`)
+- **Draft & jadwal**: draft hanya terlihat di pratinjau. Artikel berstatus terbit dengan tanggal tayang di masa depan muncul otomatis, paling lambat 10 menit setelah jadwal
 - **Cache**: hook `cms/hooks/revalidate.ts` menghapus cache setiap ada perubahan di dashboard
 - **Skema berubah**: edit file di `cms/`, lalu `pnpm cms:types`, `pnpm payload migrate:create <nama>`, dan `pnpm cms:migrate`. `push` sengaja dimatikan
 - **Migrasi produksi**: buka tunnel `ssh -N -L 55432:127.0.0.1:5432 sumopod`, lalu jalankan `cms:migrate` dengan `CMS_DATABASE_URL` berisi nilai `CMS_PROD_TUNNEL_URL`
 - **Koneksi produksi**: Vercel masuk lewat PgBouncer di VPS (port 6432, wajib TLS, mode transaksi, hanya database `teguhcoding_cms`). Sertifikatnya self-signed dan dipin lewat `CMS_DATABASE_CA_CERT`. Konfigurasi di `/etc/pgbouncer/`. Kalau password role `teguhcoding` diganti, perbarui juga `userlist.txt` di sana lalu restart PgBouncer. Migrasi tetap lewat tunnel
 - **Upload gambar**: butuh `BLOB_READ_WRITE_TOKEN` di Vercel, karena disk Vercel tidak permanen
+
+### Dua Bahasa
+- **Alamat**: Indonesia di alamat biasa, Inggris di `/en/...` dengan slug yang sama
+- **Di dashboard**: pilih bahasa lewat menu "Lokal" di kanan atas. Yang diterjemahkan hanya teks. Slug, tag, tanggal, dan gambar dipakai bersama
+- **Menerbitkan**: "Publikasikan perubahan" menerbitkan draft semua bahasa. "Publikasikan di Inggris" (panah di sebelahnya) hanya menerbitkan bahasa yang sedang dibuka
+- **Belum diterjemahkan**: artikel tidak muncul di versi Inggris. Project dan Layanan & Harga memakai teks Indonesia
+- **Teks halaman**: ditulis di konstanta `TEXT` (`id` dan `en`) di file komponennya. Menambah teks berarti mengisi keduanya
+- **Halaman baru**: buat isinya di `components/pages/`, lalu tambahkan file `page.tsx` di `app/(frontend)` dan `app/(frontend-en)/en`, dan daftarkan di `app/sitemap.ts`
+- **Isi awal Inggris**: `pnpm cms:import-english` mengisi project serta Layanan & Harga yang belum diterjemahkan
 
 ### 2. AI-Powered Content Generation
 - **Auto Blog Generation**: AI generates blog posts dari URL atau manual text input
@@ -187,7 +205,7 @@ Generate blog post dari URL atau manual text menggunakan OpenAI.
 6. Return markdown dengan frontmatter
 
 ### POST `/api/publish-post`
-Buat atau perbarui artikel di CMS dari Markdown + frontmatter. `originalSlug` (opsional) dipakai saat mengganti slug.
+Buat atau perbarui artikel di CMS dari Markdown + frontmatter. `originalSlug` (opsional) dipakai saat mengganti slug. `locale: "en"` (opsional) mengisi versi Inggris dari artikel yang sudah ada; hanya judul dan isi yang dipakai.
 
 **Authentication**: Bearer token required
 
@@ -232,13 +250,13 @@ Chatbot "Asisten Teguh" (OpenAI Responses API, streaming teks biasa).
 
 **Request Body**:
 ```json
-{ "messages": [{ "role": "user", "content": "Berapa biaya website sekolah?" }] }
+{ "locale": "id", "messages": [{ "role": "user", "content": "Berapa biaya website sekolah?" }] }
 ```
 
 **Catatan**:
 - Pengetahuan bot (profil dan aturan) ada di `lib/chatbot/knowledge.ts`. Harga, ketentuan, dan project diambil dari dashboard ("Layanan & Harga" dan "Project").
 - Fungsi `kirim_ke_teguh` menyimpan calon klien ke dashboard dan meneruskannya ke Telegram (`lib/telegram.ts`) setelah pengunjung setuju.
-- UI: `components/chat-widget.tsx`, dipasang di `app/layout.tsx` (disembunyikan di `/contact`).
+- UI: `components/chat-widget.tsx`, dipasang di `components/site-layout.tsx` (disembunyikan di `/contact`).
 - Env: `OPENAI_CHAT_API_KEY` (key khusus chatbot dengan budget limit), `OPENAI_CHAT_MODEL` (default `gpt-6-luna`), `TELEGRAM_LEADS_BOT_TOKEN`, `TELEGRAM_LEADS_CHAT_ID`.
 
 ### POST `/api/generate-youtube`
@@ -317,6 +335,7 @@ cp .env.local.example .env.local
 createdb teguhcoding_dev
 pnpm cms:migrate
 pnpm cms:import
+pnpm cms:import-english
 
 # Run development server
 pnpm dev
@@ -339,7 +358,7 @@ npm run lint
 
 ### Working with Blog Posts
 
-**Dari dashboard**: `/admin` > Artikel > Buat Baru. Isi artikel berupa Markdown.
+**Dari dashboard**: `/admin` > Artikel > Buat Baru. Tulis di editor visual, hasilnya terlihat di pratinjau sebelah kanan.
 
 **Dari agent atau otomasi**: `POST /api/publish-post` dengan Bearer token. Frontmatter yang dibaca: `title`, `tags`, `date`, `cover_image`, `source_url`.
 

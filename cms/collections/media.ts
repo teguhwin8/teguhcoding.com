@@ -7,7 +7,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: "Konten",
     description:
-      "Untuk memasang gambar di tengah artikel, buka gambarnya lalu salin isi kolom “Kode untuk artikel”.",
+      "Gambar di tengah artikel bisa diunggah langsung dari editor. Kolom “Kode untuk artikel” dipakai untuk memasang gambar yang sudah ada.",
   },
   access: { read: () => true, create: loggedIn, update: loggedIn, delete: loggedIn },
   upload: {

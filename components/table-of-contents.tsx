@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { List, X } from "lucide-react";
 import GithubSlugger from "github-slugger";
+import type { Locale } from "@/lib/i18n";
+import { stripMarkdownEscapes } from "@/lib/seo";
 
 interface Heading {
   id: string;
@@ -11,6 +13,7 @@ interface Heading {
 }
 
 interface TableOfContentsProps {
+  locale: Locale;
   content: string;
 }
 
@@ -34,10 +37,9 @@ function extractHeadings(markdown: string): Heading[] {
     const match = line.match(/^(#{1,6})\s+(.+)$/);
     if (match) {
       const level = match[1].length;
-      const text = match[2]
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-        .replace(/[*_`]/g, '')
-        .trim();
+      const text = stripMarkdownEscapes(
+        match[2].replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/(?<!\\)[*_`]/g, ''),
+      ).trim();
       // Slug every level so suffixes stay in sync, but only list h2/h3
       const id = slugger.slug(text);
 
@@ -98,7 +100,8 @@ function HeadingList({
   );
 }
 
-export default function TableOfContents({ content }: TableOfContentsProps) {
+export default function TableOfContents({ locale, content }: TableOfContentsProps) {
+  const title = locale === "id" ? "Daftar Isi" : "Contents";
   const headings = useMemo(() => extractHeadings(content), [content]);
   const [activeId, setActiveId] = useState<string>("");
   const [isOpen, setIsOpen] = useState(false);
@@ -144,7 +147,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
         <div className="flex items-center gap-2 px-3 mb-3">
           <List size={15} className="text-[var(--text-muted)]" strokeWidth={2.5} />
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Daftar Isi
+            {title}
           </h3>
         </div>
         <nav>
@@ -188,7 +191,7 @@ export default function TableOfContents({ content }: TableOfContentsProps) {
           <div className="flex items-center gap-2.5">
             <List size={20} className="text-[var(--accent)]" strokeWidth={2.5} />
             <h3 className="text-base font-bold tracking-tight text-[var(--text)]">
-              Daftar Isi
+              {title}
             </h3>
           </div>
 

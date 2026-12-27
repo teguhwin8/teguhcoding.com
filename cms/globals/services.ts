@@ -21,7 +21,7 @@ export const Services: GlobalConfig = {
       required: true,
       minRows: 1,
       fields: [
-        { name: "category", label: "Kategori", type: "text", required: true },
+        { name: "category", label: "Kategori", type: "text", required: true, localized: true },
         {
           name: "items",
           label: "Layanan",
@@ -35,12 +35,13 @@ export const Services: GlobalConfig = {
               label: "Nama layanan",
               type: "text",
               required: true,
+              localized: true,
               admin: {
                 description:
-                  "Beranda mencari nama yang diawali Landing page, Company profile, Website sekolah, dan Toko online.",
+                  "Beranda mencari nama Indonesia yang diawali Landing page, Company profile, Website sekolah, dan Toko online.",
               },
             },
-            { name: "price", label: "Harga", type: "text", required: true },
+            { name: "price", label: "Harga", type: "text", required: true, localized: true },
           ],
         },
       ],
@@ -52,9 +53,9 @@ export const Services: GlobalConfig = {
       type: "array",
       admin: {
         description:
-          "Halaman jasa menampilkan yang diawali “Sudah termasuk” dan “Belum termasuk”. Chatbot memakai semuanya.",
+          "Halaman jasa menampilkan yang teks Indonesianya diawali “Sudah termasuk” dan “Belum termasuk”. Chatbot memakai semuanya.",
       },
-      fields: [{ name: "text", label: "Isi", type: "textarea", required: true }],
+      fields: [{ name: "text", label: "Isi", type: "textarea", required: true, localized: true }],
     },
     {
       name: "faq",
@@ -63,8 +64,8 @@ export const Services: GlobalConfig = {
       type: "array",
       admin: { description: "Kalau harga berubah, sesuaikan juga angka di jawaban ini." },
       fields: [
-        { name: "question", label: "Pertanyaan", type: "text", required: true },
-        { name: "answer", label: "Jawaban", type: "textarea", required: true },
+        { name: "question", label: "Pertanyaan", type: "text", required: true, localized: true },
+        { name: "answer", label: "Jawaban", type: "textarea", required: true, localized: true },
       ],
     },
     {
@@ -72,6 +73,7 @@ export const Services: GlobalConfig = {
       label: "Deskripsi halaman jasa di Google",
       type: "textarea",
       required: true,
+      localized: true,
     },
   ],
 };

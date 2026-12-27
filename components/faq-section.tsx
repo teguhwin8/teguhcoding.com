@@ -1,9 +1,9 @@
 interface FaqSectionProps {
   items: { question: string; answer: string }[];
-  title?: string;
+  title: string;
 }
 
-export function FaqSection({ items, title = "Pertanyaan yang Sering Diajukan" }: FaqSectionProps) {
+export function FaqSection({ items, title }: FaqSectionProps) {
   return (
     <section aria-labelledby="faq-heading">
       <h2

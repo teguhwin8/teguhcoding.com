@@ -13,6 +13,7 @@ import { Posts } from "./cms/collections/posts";
 import { Projects } from "./cms/collections/projects";
 import { Users } from "./cms/collections/users";
 import { Services } from "./cms/globals/services";
+import { DEFAULT_LOCALE } from "./lib/i18n";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -44,6 +45,15 @@ export default buildConfig({
     },
   },
   i18n: { supportedLanguages: { id }, fallbackLanguage: "id" },
+  // The languages of the content. Switched with the "Bahasa" menu at the top of the dashboard.
+  localization: {
+    locales: [
+      { code: "id", label: "Indonesia" },
+      { code: "en", label: "Inggris" },
+    ],
+    defaultLocale: DEFAULT_LOCALE,
+    fallback: true,
+  },
   collections: [Posts, Projects, Media, Leads, Users],
   globals: [Services],
   graphQL: { disable: true },

@@ -92,14 +92,14 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('id' | 'en') | ('id' | 'en')[];
   globals: {
     services: Service;
   };
   globalsSelect: {
     services: ServicesSelect<false> | ServicesSelect<true>;
   };
-  locale: null;
+  locale: 'id' | 'en';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -135,7 +135,7 @@ export interface Post {
   id: number;
   title: string;
   /**
-   * Pakai ## untuk subjudul. Bagian “## FAQ” dengan pertanyaan “###” otomatis menjadi FAQ di Google.
+   * Bagian “FAQ” (Subjudul 2) dengan pertanyaan berupa Subjudul 3 otomatis menjadi FAQ di Google.
    */
   content: string;
   /**
@@ -165,7 +165,7 @@ export interface Post {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Untuk memasang gambar di tengah artikel, buka gambarnya lalu salin isi kolom “Kode untuk artikel”.
+ * Gambar di tengah artikel bisa diunggah langsung dari editor. Kolom “Kode untuk artikel” dipakai untuk memasang gambar yang sudah ada.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -498,7 +498,7 @@ export interface Service {
     category: string;
     items: {
       /**
-       * Beranda mencari nama yang diawali Landing page, Company profile, Website sekolah, dan Toko online.
+       * Beranda mencari nama Indonesia yang diawali Landing page, Company profile, Website sekolah, dan Toko online.
        */
       name: string;
       price: string;
@@ -507,7 +507,7 @@ export interface Service {
     id?: string | null;
   }[];
   /**
-   * Halaman jasa menampilkan yang diawali “Sudah termasuk” dan “Belum termasuk”. Chatbot memakai semuanya.
+   * Halaman jasa menampilkan yang teks Indonesianya diawali “Sudah termasuk” dan “Belum termasuk”. Chatbot memakai semuanya.
    */
   terms?:
     | {

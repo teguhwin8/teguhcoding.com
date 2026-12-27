@@ -1,80 +1,65 @@
 import { MetadataRoute } from "next";
 import { getAllPosts, getProjects } from "@/lib/cms";
+import { LOCALES, localePath, type Locale } from "@/lib/i18n";
+import { SITE_URL, languageUrls } from "@/lib/seo";
 
-const BASE_URL = "https://teguhcoding.com";
+type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates">;
+
+const STATIC_PAGES: ({ path: string } & Entry)[] = [
+  { path: "/", changeFrequency: "monthly", priority: 1 },
+  { path: "/blog", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/projects", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/experience", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/education", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/jasa-pembuatan-website", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.5 },
+];
+
+/** One sitemap entry per language the page exists in, each pointing to the others. */
+function entries(path: string, locales: readonly Locale[], entry: Entry): MetadataRoute.Sitemap {
+  return locales.map((locale) => ({
+    url: SITE_URL + (path === "/" && locale === "id" ? "" : localePath(locale, path)),
+    ...(locales.length > 1 ? { alternates: { languages: languageUrls(path, SITE_URL) } } : {}),
+    ...entry,
+  }));
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const now = new Date();
+  const now = new Date();
+  const [posts, englishPosts, projects] = await Promise.all([
+    getAllPosts("id"),
+    getAllPosts("en"),
+    getProjects("id"),
+  ]);
+  const indonesianSlugs = new Set(posts.map((post) => post.slug));
+  const englishSlugs = new Set(englishPosts.map((post) => post.slug));
 
-    // Static pages
-    const staticPages: MetadataRoute.Sitemap = [
-        {
-            url: BASE_URL,
-            lastModified: now,
-            changeFrequency: "monthly",
-            priority: 1,
-        },
-        {
-            url: `${BASE_URL}/blog`,
-            lastModified: now,
-            changeFrequency: "weekly",
-            priority: 0.9,
-        },
-        {
-            url: `${BASE_URL}/projects`,
-            lastModified: now,
-            changeFrequency: "monthly",
-            priority: 0.8,
-        },
-        {
-            url: `${BASE_URL}/experience`,
-            lastModified: now,
-            changeFrequency: "monthly",
-            priority: 0.7,
-        },
-        {
-            url: `${BASE_URL}/education`,
-            lastModified: now,
-            changeFrequency: "monthly",
-            priority: 0.7,
-        },
-        {
-            url: `${BASE_URL}/jasa-pembuatan-website`,
-            lastModified: now,
-            changeFrequency: "monthly",
-            priority: 0.9,
-        },
-        {
-            url: `${BASE_URL}/about`,
-            lastModified: now,
-            changeFrequency: "monthly",
-            priority: 0.7,
-        },
-        {
-            url: `${BASE_URL}/contact`,
-            lastModified: now,
-            changeFrequency: "yearly",
-            priority: 0.5,
-        },
-    ];
-
-    // Dynamic blog post pages
-    const posts = await getAllPosts();
-    const blogPages: MetadataRoute.Sitemap = posts.map((post) => ({
-        url: `${BASE_URL}/blog/${post.slug}`,
-        lastModified: new Date(post.updated || post.date),
-        changeFrequency: "weekly" as const,
-        priority: 0.8,
-    }));
-
-    // Dynamic project pages
-    const projects = await getProjects();
-    const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
-        url: `${BASE_URL}/projects/${project.slug}`,
+  return [
+    ...STATIC_PAGES.flatMap(({ path, ...entry }) =>
+      // An English blog without articles is not worth a search engine's visit.
+      entries(path, path === "/blog" && englishPosts.length === 0 ? ["id"] : LOCALES, {
         lastModified: now,
-        changeFrequency: "monthly" as const,
+        ...entry,
+      }),
+    ),
+    ...[...posts, ...englishPosts.filter((post) => !indonesianSlugs.has(post.slug))].flatMap((post) =>
+      entries(
+        `/blog/${post.slug}`,
+        LOCALES.filter((locale) => (locale === "id" ? indonesianSlugs : englishSlugs).has(post.slug)),
+        {
+          lastModified: new Date(post.updated || post.date),
+          changeFrequency: "weekly",
+          priority: 0.8,
+        },
+      ),
+    ),
+    ...projects.flatMap((project) =>
+      entries(`/projects/${project.slug}`, LOCALES, {
+        lastModified: now,
+        changeFrequency: "monthly",
         priority: 0.7,
-    }));
-
-    return [...staticPages, ...blogPages, ...projectPages];
+      }),
+    ),
+  ];
 }

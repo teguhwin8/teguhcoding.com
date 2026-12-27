@@ -1,25 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { PostSummary } from "@/lib/cms";
+import { formatDate, localePath, type Locale } from "@/lib/i18n";
 
 export default function ArticleCard({
+  locale,
   post,
   priority = false,
 }: {
+  locale: Locale;
   post: PostSummary;
   priority?: boolean;
 }) {
-  const dateStr = new Date(post.date).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const dateStr = formatDate(locale, post.date, "short");
+  const postPath = localePath(locale, `/blog/${post.slug}`);
 
   return (
     <article className="clean-card group flex flex-col overflow-hidden h-full">
       {/* Cover image */}
       {post.cover_image && (
-        <Link href={`/blog/${post.slug}`} tabIndex={-1} aria-hidden="true">
+        <Link href={postPath} tabIndex={-1} aria-hidden="true">
           <div className="relative aspect-[16/9] w-full overflow-hidden">
             <Image
               src={post.cover_image}
@@ -38,7 +38,7 @@ export default function ArticleCard({
         {post.tags && post.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">
             {post.tags.slice(0, 3).map((tag) => (
-              <Link key={tag} href={`/blog?tag=${encodeURIComponent(tag)}`} className="tag-pill">
+              <Link key={tag} href={localePath(locale, `/blog?tag=${encodeURIComponent(tag)}`)} className="tag-pill">
                 {tag}
               </Link>
             ))}
@@ -48,7 +48,7 @@ export default function ArticleCard({
         {/* Title */}
         <h2 className="text-base font-semibold text-[var(--text)] mb-2 leading-snug line-clamp-2">
           <Link
-            href={`/blog/${post.slug}`}
+            href={postPath}
             className="hover:text-[var(--text-muted)] transition-colors"
           >
             {post.title}
@@ -64,13 +64,13 @@ export default function ArticleCard({
         <div className="mt-auto flex items-center justify-between pt-4 border-t border-[var(--border)]">
           <span className="text-xs text-[var(--text-subtle)]">{dateStr}</span>
           <span className="text-xs text-[var(--text-subtle)]">
-            {post.readingTime} mnt
+            {post.readingTime} {locale === "id" ? "mnt" : "min"}
           </span>
           <Link
-            href={`/blog/${post.slug}`}
+            href={postPath}
             className="text-xs font-medium text-[var(--text)] hover:text-[var(--text-muted)] transition-colors"
           >
-            Baca →
+            {locale === "id" ? "Baca" : "Read"} →
           </Link>
         </div>
       </div>

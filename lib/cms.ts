@@ -2,7 +2,8 @@ import { unstable_cache } from "next/cache";
 import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 import type { Media, Post as PostDoc, Project as ProjectDoc } from "@/payload-types";
-import { toDescription } from "@/lib/seo";
+import { LOCALES, localePath, type Locale } from "@/lib/i18n";
+import { stripMarkdownEscapes, toDescription } from "@/lib/seo";
 
 // Dashboard edits clear these caches right away (see cms/hooks/revalidate.ts). The time limit
 // is what makes a scheduled post appear once its publish date passes.
@@ -41,8 +42,9 @@ export interface Project {
 }
 
 export interface Services {
-  groups: { category: string; items: { name: string; price: string }[] }[];
-  terms: string[];
+  /** `key` is the Indonesian text, which code can match on in every language. */
+  groups: { category: string; items: { key: string; name: string; price: string }[] }[];
+  terms: { key: string; text: string }[];
   faq: { question: string; answer: string }[];
   metaDescription: string;
 }
@@ -57,42 +59,49 @@ function readingTime(text: string): number {
 
 function firstLine(markdown: string): string {
   const line = markdown.split("\n").find((l) => l.trim().length > 0) ?? "";
-  return line
+  return stripMarkdownEscapes(line)
     .replace(/^#+\s+/, "")
     .replace(/[*_`~[\]]/g, "")
     .trim();
 }
 
 function toSummary(doc: PostDoc): PostSummary {
+  // Drafts can still miss their title, text or slug.
+  const content = doc.content ?? "";
   return {
-    slug: doc.slug,
-    title: doc.title,
+    slug: doc.slug ?? "",
+    title: doc.title ?? "",
     source_url: doc.sourceUrl || "#",
     tags: doc.tags ?? [],
     date: doc.publishedAt,
     updated: doc.revisedAt ?? undefined,
     cover_image: mediaUrl(doc.cover) ?? doc.coverUrl ?? null,
-    excerpt: firstLine(doc.content),
-    description: toDescription(doc.content, 140),
-    readingTime: readingTime(doc.content),
+    excerpt: firstLine(content),
+    description: toDescription(content, 140),
+    readingTime: readingTime(content),
   };
 }
 
-const toPost = (doc: PostDoc): BlogPost => ({ ...toSummary(doc), content: doc.content });
+const toPost = (doc: PostDoc): BlogPost => ({ ...toSummary(doc), content: doc.content ?? "" });
 
 const livePosts = (extra: Where[] = []): Where => ({
   and: [
     { _status: { equals: "published" } },
     { publishedAt: { less_than_equal: new Date().toISOString() } },
+    // Leaves out articles that have no translation in the requested language.
+    { title: { exists: true } },
+    { content: { exists: true } },
     ...extra,
   ],
 });
 
-async function findPosts(where: Where, limit = 0): Promise<PostDoc[]> {
+async function findPosts(locale: Locale, where: Where, limit = 0): Promise<PostDoc[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "posts",
     where,
+    locale,
+    fallbackLocale: false,
     sort: "-publishedAt",
     depth: 1,
     limit,
@@ -101,40 +110,51 @@ async function findPosts(where: Where, limit = 0): Promise<PostDoc[]> {
   return docs;
 }
 
-/** All live posts, newest first, without their full text. */
+/** All live posts in one language, newest first, without their full text. */
 export const getAllPosts = unstable_cache(
-  async (): Promise<PostSummary[]> => (await findPosts(livePosts())).map(toSummary),
+  async (locale: Locale): Promise<PostSummary[]> =>
+    (await findPosts(locale, livePosts())).map(toSummary),
   ["cms-all-posts"],
   { tags: ["posts"], revalidate: REVALIDATE_SECONDS },
 );
 
 export const getPostBySlug = unstable_cache(
-  async (slug: string): Promise<BlogPost | null> => {
-    const [doc] = await findPosts(livePosts([{ slug: { equals: slug } }]), 1);
+  async (locale: Locale, slug: string): Promise<BlogPost | null> => {
+    const [doc] = await findPosts(locale, livePosts([{ slug: { equals: slug } }]), 1);
     return doc ? toPost(doc) : null;
   },
   ["cms-post-by-slug"],
   { tags: ["posts"], revalidate: REVALIDATE_SECONDS },
 );
 
-/** Latest version of a post, drafts included. Only call this for a logged-in admin. */
-export async function getPostPreview(slug: string): Promise<BlogPost | null> {
-  const payload = await getPayload({ config });
-  const { docs } = await payload.find({
-    collection: "posts",
-    where: { slug: { equals: slug } },
-    draft: true,
-    depth: 1,
-    limit: 1,
-    pagination: false,
-  });
-  return docs[0] ? toPost(docs[0]) : null;
+/** The languages a live post can be read in. */
+export async function getPostLocales(slug: string): Promise<Locale[]> {
+  const found = await Promise.all(
+    LOCALES.map(async (locale) => (await getAllPosts(locale)).some((post) => post.slug === slug)),
+  );
+  return LOCALES.filter((_, index) => found[index]);
 }
 
-export async function searchPosts(query: string): Promise<PostSummary[]> {
+/** Latest version of a post, drafts included. Only call this for a logged-in admin. */
+export async function getPostPreview(locale: Locale, id: string): Promise<BlogPost | null> {
+  const payload = await getPayload({ config });
+  const doc = await payload.findByID({
+    collection: "posts",
+    id,
+    locale,
+    fallbackLocale: false,
+    draft: true,
+    depth: 1,
+    disableErrors: true,
+  });
+  return doc ? toPost(doc) : null;
+}
+
+export async function searchPosts(locale: Locale, query: string): Promise<PostSummary[]> {
   const text = query.trim();
   if (!text) return [];
   const docs = await findPosts(
+    locale,
     livePosts([
       {
         or: [
@@ -148,7 +168,7 @@ export async function searchPosts(query: string): Promise<PostSummary[]> {
   return docs.map(toSummary);
 }
 
-function toProject(doc: ProjectDoc): Project {
+function toProject(doc: ProjectDoc, locale: Locale): Project {
   return {
     slug: doc.slug,
     title: doc.title,
@@ -157,36 +177,45 @@ function toProject(doc: ProjectDoc): Project {
     features: doc.features ?? [],
     technologies: doc.technologies ?? [],
     image: mediaUrl(doc.image) ?? doc.imageUrl ?? "/logo.png",
-    link: `/projects/${doc.slug}`,
+    link: localePath(locale, `/projects/${doc.slug}`),
     demo: doc.demo || null,
   };
 }
 
+// Projects and services fall back to Indonesian text where a translation is missing.
 export const getProjects = unstable_cache(
-  async (): Promise<Project[]> => {
+  async (locale: Locale): Promise<Project[]> => {
     const payload = await getPayload({ config });
     const { docs } = await payload.find({
       collection: "projects",
+      locale,
       sort: "_order",
       depth: 1,
       pagination: false,
     });
-    return docs.map(toProject);
+    return docs.map((doc) => toProject(doc, locale));
   },
   ["cms-projects"],
   { tags: ["projects"], revalidate: REVALIDATE_SECONDS },
 );
 
 export const getServices = unstable_cache(
-  async (): Promise<Services> => {
+  async (locale: Locale): Promise<Services> => {
     const payload = await getPayload({ config });
-    const doc = await payload.findGlobal({ slug: "services", depth: 0 });
+    const [doc, original] = await Promise.all([
+      payload.findGlobal({ slug: "services", depth: 0, locale }),
+      payload.findGlobal({ slug: "services", depth: 0, locale: "id" }),
+    ]);
     return {
-      groups: (doc.groups ?? []).map((group) => ({
+      groups: (doc.groups ?? []).map((group, g) => ({
         category: group.category,
-        items: group.items.map(({ name, price }) => ({ name, price })),
+        items: group.items.map(({ name, price }, i) => ({
+          key: original.groups[g].items[i].name,
+          name,
+          price,
+        })),
       })),
-      terms: (doc.terms ?? []).map((term) => term.text),
+      terms: (doc.terms ?? []).map(({ text }, i) => ({ key: original.terms?.[i].text ?? text, text })),
       faq: (doc.faq ?? []).map(({ question, answer }) => ({ question, answer })),
       metaDescription: doc.metaDescription,
     };

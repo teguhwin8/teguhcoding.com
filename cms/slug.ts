@@ -1,4 +1,5 @@
 import type { TextField } from "payload";
+import { isAutosave } from "./autosave";
 
 export function slugify(text: string): string {
   return text
@@ -23,7 +24,9 @@ export function slugField(prefix: string): TextField {
       "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung.",
     hooks: {
       beforeValidate: [
-        ({ value, data }) => value || (data?.title ? slugify(String(data.title)) : value),
+        // Autosave runs while the title is still being typed, which would freeze a half-typed slug.
+        ({ value, data, req }) =>
+          value || !data?.title || isAutosave(req) ? value : slugify(String(data.title)),
       ],
     },
     admin: {

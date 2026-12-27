@@ -5,11 +5,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
-import { getAllPosts, type BlogPost } from "@/lib/cms";
+import { getAllPosts, getPostLocales, type BlogPost } from "@/lib/cms";
+import { LANGUAGE_TAG, formatDate, localePath, type Locale } from "@/lib/i18n";
 import ArticleCard from "@/components/article-card";
 import TableOfContents from "@/components/table-of-contents";
 import { JsonLd } from "@/components/json-ld";
 import AiAutomationCta from "@/components/ai-automation-cta";
+import { UntranslatedPage } from "@/components/locale-switcher";
 import {
   DEFAULT_OG_IMAGE,
   PERSON,
@@ -20,15 +22,43 @@ import {
   toDescription,
 } from "@/lib/seo";
 
-/** A full article page. Shared by the public page and the admin preview. */
-export default async function BlogArticle({ post }: { post: BlogPost }) {
-  const dateStr = new Date(post.date).toLocaleDateString("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+const TEXT = {
+  id: {
+    back: "Kembali ke Feed",
+    updated: "Diperbarui",
+    readingTime: "menit baca",
+    source: "Sumber utama:",
+    curated: "Ditulis ulang dan dikurasi oleh Teguh Widodo.",
+    watch: "Tonton Video Sumber",
+    read: "Baca Artikel Selengkapnya",
+    watchNote: "Anda akan diarahkan ke video asli di YouTube.",
+    readNote: "Anda akan diarahkan ke sumber asli artikel ini.",
+    related: "Artikel Terkait",
+    otherLanguage: "Read in English",
+  },
+  en: {
+    back: "Back to Feed",
+    updated: "Updated",
+    readingTime: "min read",
+    source: "Main source:",
+    curated: "Rewritten and curated by Teguh Widodo.",
+    watch: "Watch the Source Video",
+    read: "Read the Full Article",
+    watchNote: "You will be taken to the original video on YouTube.",
+    readNote: "You will be taken to the original source of this article.",
+    related: "Related Articles",
+    otherLanguage: "Baca dalam Bahasa Indonesia",
+  },
+};
 
-  const postUrl = absoluteUrl(`/blog/${post.slug}`);
+/** A full article page. Shared by the public page and the admin preview. */
+export default async function BlogArticle({ locale, post }: { locale: Locale; post: BlogPost }) {
+  const text = TEXT[locale];
+  const dateStr = formatDate(locale, post.date);
+  const postPath = `/blog/${post.slug}`;
+  const otherLocale = (await getPostLocales(post.slug)).find((item) => item !== locale);
+
+  const postUrl = absoluteUrl(localePath(locale, postPath));
   const sourceDomain = sourceHost(post.source_url);
   const faq = extractFaq(post.content);
   const articleJsonLd = {
@@ -42,7 +72,7 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
         image: absoluteUrl(post.cover_image || DEFAULT_OG_IMAGE),
         datePublished: post.date,
         dateModified: post.updated || post.date,
-        inLanguage: "id-ID",
+        inLanguage: LANGUAGE_TAG[locale],
         keywords: post.tags?.join(", "),
         mainEntityOfPage: postUrl,
         ...(sourceDomain ? { isBasedOn: post.source_url } : {}),
@@ -53,8 +83,8 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl("/blog") },
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl(localePath(locale, "/")) },
+          { "@type": "ListItem", position: 2, name: "Blog", item: absoluteUrl(localePath(locale, "/blog")) },
           { "@type": "ListItem", position: 3, name: post.title, item: postUrl },
         ],
       },
@@ -72,15 +102,9 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
         : []),
     ],
   };
-  const updatedStr = post.updated
-    ? new Date(post.updated).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : null;
+  const updatedStr = post.updated ? formatDate(locale, post.updated) : null;
 
-  const allPosts = await getAllPosts();
+  const allPosts = await getAllPosts(locale);
   const relatedPosts = allPosts
     .filter((p) => p.slug !== post.slug)
     .filter(
@@ -134,12 +158,13 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
       >
         <div className="min-w-0">
           {/* Back */}
+          {!otherLocale && <UntranslatedPage path="/blog" />}
           <Link
-            href="/blog"
+            href={localePath(locale, "/blog")}
             className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors mb-8"
           >
             <ArrowLeft size={15} />
-            Kembali ke Feed
+            {text.back}
           </Link>
 
           <article>
@@ -165,7 +190,7 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
                   {post.tags.map((tag, i) => (
                     <Link
                       key={i}
-                      href={`/blog?tag=${encodeURIComponent(tag)}`}
+                      href={localePath(locale, `/blog?tag=${encodeURIComponent(tag)}`)}
                       className="tag-pill"
                     >
                       {tag}
@@ -178,21 +203,33 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
                 {post.title}
               </h1>
 
-              <div className="flex items-center gap-4 text-sm text-[var(--text-muted)]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--text-muted)]">
                 <span className="flex items-center gap-1.5">
                   <Calendar size={14} />
                   <time dateTime={post.date}>{dateStr}</time>
                 </span>
                 {updatedStr && updatedStr !== dateStr && (
                   <span>
-                    Diperbarui <time dateTime={post.updated}>{updatedStr}</time>
+                    {text.updated} <time dateTime={post.updated}>{updatedStr}</time>
                   </span>
                 )}
-                <span>{post.readingTime} menit baca</span>
+                <span>
+                  {post.readingTime} {text.readingTime}
+                </span>
+                {otherLocale && (
+                  <Link
+                    href={localePath(otherLocale, postPath)}
+                    hrefLang={otherLocale}
+                    lang={otherLocale}
+                    className="underline underline-offset-2 hover:text-[var(--text)]"
+                  >
+                    {text.otherLanguage}
+                  </Link>
+                )}
               </div>
               {sourceDomain && (
                 <p className="mt-3 text-sm text-[var(--text-muted)]">
-                  Sumber utama:{" "}
+                  {text.source}{" "}
                   <a
                     href={finalSourceUrl}
                     target="_blank"
@@ -201,7 +238,7 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
                   >
                     {sourceDomain}
                   </a>
-                  . Ditulis ulang dan dikurasi oleh Teguh Widodo.
+                  . {text.curated}
                 </p>
               )}
             </header>
@@ -217,41 +254,41 @@ export default async function BlogArticle({ post }: { post: BlogPost }) {
             </div>
 
             {/* AI Automation Affiliate CTA */}
-            {showAiCta && <AiAutomationCta />}
+            {showAiCta && <AiAutomationCta locale={locale} />}
 
             {/* CTA */}
-            <div className="pt-8 border-t border-[var(--border)] text-center">
-              <a
-                href={finalSourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary inline-flex"
-              >
-                {isVideo ? "Tonton Video Sumber" : "Baca Artikel Selengkapnya"}
-                <ExternalLink size={15} />
-              </a>
-              <p className="mt-3 text-xs text-[var(--text-subtle)]">
-                {isVideo
-                  ? "Anda akan diarahkan ke video asli di YouTube."
-                  : "Anda akan diarahkan ke sumber asli artikel ini."}
-              </p>
-            </div>
+            {sourceDomain && (
+              <div className="pt-8 border-t border-[var(--border)] text-center">
+                <a
+                  href={finalSourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary inline-flex"
+                >
+                  {isVideo ? text.watch : text.read}
+                  <ExternalLink size={15} />
+                </a>
+                <p className="mt-3 text-xs text-[var(--text-subtle)]">
+                  {isVideo ? text.watchNote : text.readNote}
+                </p>
+              </div>
+            )}
           </article>
         </div>
 
         {/* Table of Contents */}
-        <TableOfContents content={post.content} />
+        <TableOfContents locale={locale} content={post.content} />
       </div>
 
       {/* Related posts */}
       {relatedPosts.length > 0 && (
         <div className="max-w-6xl mx-auto px-6 mt-16 pt-16 border-t border-[var(--border)]">
           <h2 className="text-xl font-semibold text-[var(--text)] mb-8">
-            Artikel Terkait
+            {text.related}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {relatedPosts.map((relatedPost) => (
-              <ArticleCard key={relatedPost.slug} post={relatedPost} />
+              <ArticleCard key={relatedPost.slug} locale={locale} post={relatedPost} />
             ))}
           </div>
         </div>

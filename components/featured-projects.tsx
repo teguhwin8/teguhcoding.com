@@ -1,12 +1,19 @@
 "use client";
 
 import type { Project } from "@/lib/cms";
+import { localePath, type Locale } from "@/lib/i18n";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 
-export function FeaturedProjects({ projects }: { projects: Project[] }) {
+const TEXT = {
+  id: { heading: "Contoh hasil kerja", all: "Semua proyek", visit: "Lihat situsnya" },
+  en: { heading: "Selected work", all: "All projects", visit: "Visit the site" },
+};
+
+export function FeaturedProjects({ locale, projects }: { locale: Locale; projects: Project[] }) {
+  const text = TEXT[locale];
   return (
     <section className="py-20 px-6 border-t border-[var(--border)]">
       <div className="max-w-6xl mx-auto">
@@ -16,14 +23,14 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
               Portfolio
             </p>
             <h2 className="text-3xl font-semibold text-[var(--text)] tracking-tight">
-              Contoh hasil kerja
+              {text.heading}
             </h2>
           </div>
           <Link
-            href="/projects"
+            href={localePath(locale, "/projects")}
             className="hidden md:inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
           >
-            Semua proyek
+            {text.all}
             <ArrowRight size={14} />
           </Link>
         </div>
@@ -83,7 +90,7 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
                           className="btn-primary text-xs py-2 px-4"
                         >
                           <ExternalLink size={13} />
-                          Lihat situsnya
+                          {text.visit}
                         </a>
                       )}
                     </div>
@@ -95,8 +102,8 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
         </div>
 
         <div className="mt-8 text-center md:hidden">
-          <Link href="/projects" className="btn-secondary text-sm">
-            Semua proyek
+          <Link href={localePath(locale, "/projects")} className="btn-secondary text-sm">
+            {text.all}
             <ArrowRight size={14} />
           </Link>
         </div>

@@ -3,18 +3,23 @@
 import Link from "next/link";
 import { LuGithub, LuLinkedin, LuTwitter } from "react-icons/lu";
 import { Logo } from "./logo";
+import { localePath, type Locale } from "@/lib/i18n";
 
-export function Footer() {
+const TEXT = {
+  id: "Senior Software Engineer berbasis di Yogyakarta, Indonesia. Membangun web yang cepat, bersih, dan scalable.",
+  en: "Senior Software Engineer based in Yogyakarta, Indonesia. Building fast, clean, and scalable websites.",
+};
+
+export function Footer({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-[var(--border)] bg-white">
       <div className="max-w-6xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 mb-10">
           {/* Brand */}
           <div className="max-w-xs">
-            <Logo className="mb-3" />
+            <Logo locale={locale} className="mb-3" />
             <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-              Senior Software Engineer berbasis di Yogyakarta, Indonesia.
-              Membangun web yang cepat, bersih, dan scalable.
+              {TEXT[locale]}
             </p>
             <div className="flex gap-3 mt-4">
               {[
@@ -60,7 +65,7 @@ export function Footer() {
                 ].map(({ href, label }) => (
                   <li key={href}>
                     <Link
-                      href={href}
+                      href={localePath(locale, href)}
                       className="text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                     >
                       {label}

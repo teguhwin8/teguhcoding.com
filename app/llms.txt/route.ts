@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/seo";
 export const revalidate = 3600;
 
 export async function GET() {
-  const [posts, projects] = await Promise.all([getAllPosts(), getProjects()]);
+  const [posts, projects, englishPosts] = await Promise.all([getAllPosts("id"), getProjects("id"), getAllPosts("en")]);
 
   const lines = [
     "# Teguh Widodo",
@@ -20,6 +20,7 @@ export async function GET() {
     `- [Experience](${SITE_URL}/experience): Riwayat pengalaman kerja`,
     `- [Education](${SITE_URL}/education): Pendidikan dan sertifikasi`,
     `- [Contact](${SITE_URL}/contact): Kontak untuk kebutuhan website atau aplikasi`,
+    `- [English version](${SITE_URL}/en): Semua halaman di atas juga tersedia dalam bahasa Inggris di bawah /en`,
     "",
     "## Projects",
     "",
@@ -34,6 +35,16 @@ export async function GET() {
         `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.description}`,
     ),
     "",
+    ...(englishPosts.length > 0
+      ? [
+          "## Blog (English)",
+          "",
+          ...englishPosts.map(
+            (post) => `- [${post.title}](${SITE_URL}/en/blog/${post.slug}): ${post.description}`,
+          ),
+          "",
+        ]
+      : []),
   ];
 
   return new Response(lines.join("\n"), {

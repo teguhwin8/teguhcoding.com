@@ -6,21 +6,30 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { SearchBar } from "./search-bar";
 import { Logo } from "./logo";
+import { LocaleSwitcher } from "./locale-switcher";
 import { useState } from "react";
+import { localePath, type Locale } from "@/lib/i18n";
 
-export function Navigation() {
+const TEXT = {
+  id: { services: "Layanan", consult: "Konsultasi", consultFree: "Konsultasi gratis" },
+  en: { services: "Services", consult: "Consult", consultFree: "Free consultation" },
+};
+
+export function Navigation({ locale }: { locale: Locale }) {
+  const text = TEXT[locale];
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
     { href: "/about", label: "About" },
-    { href: "/jasa-pembuatan-website", label: "Layanan" },
+    { href: "/jasa-pembuatan-website", label: text.services },
     { href: "/experience", label: "Experience" },
     { href: "/projects", label: "Projects" },
     { href: "/education", label: "Education" },
     { href: "/blog", label: "Blog" },
     { href: "/contact", label: "Contact" },
-  ];
+  ].map((item) => ({ ...item, href: localePath(locale, item.href) }));
+  const contactPath = localePath(locale, "/contact");
 
   const isActive = (href: string) => pathname === href;
 
@@ -34,10 +43,10 @@ export function Navigation() {
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex items-center justify-between h-14">
           {/* Wordmark */}
-          <Logo onClick={() => setIsMenuOpen(false)} />
+          <Logo locale={locale} onClick={() => setIsMenuOpen(false)} />
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -54,19 +63,21 @@ export function Navigation() {
           </div>
 
           {/* Right */}
-          <div className="hidden md:flex items-center gap-3">
-            <SearchBar />
+          <div className="hidden lg:flex items-center gap-3">
+            <SearchBar locale={locale} />
+            <LocaleSwitcher locale={locale} />
             <Link
-              href="/contact"
+              href={contactPath}
               className="bg-[var(--text)] text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Konsultasi
+              {text.consult}
             </Link>
           </div>
 
           {/* Mobile */}
-          <div className="md:hidden flex items-center gap-2">
-            <SearchBar />
+          <div className="lg:hidden flex items-center gap-2">
+            <SearchBar locale={locale} />
+            <LocaleSwitcher locale={locale} />
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
@@ -82,7 +93,7 @@ export function Navigation() {
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
-            className="md:hidden bg-white border-t border-[var(--border)]"
+            className="lg:hidden bg-white border-t border-[var(--border)]"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -105,11 +116,11 @@ export function Navigation() {
               ))}
               <div className="pt-2 pb-1">
                 <Link
-                  href="/contact"
+                  href={contactPath}
                   className="block w-full text-center bg-[var(--text)] text-white text-xs font-semibold px-4 py-2.5 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Konsultasi gratis
+                  {text.consultFree}
                 </Link>
               </div>
             </div>

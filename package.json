@@ -11,12 +11,15 @@
     "payload": "payload",
     "cms:migrate": "payload migrate",
     "cms:types": "payload generate:types && payload generate:importmap",
-    "cms:import": "payload run cms/import.ts"
+    "cms:import": "payload run cms/import.ts",
+    "cms:import-english": "payload run cms/import-english.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
+    "@mdxeditor/editor": "4.6.5",
     "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/email-resend": "3.97.0",
+    "@payloadcms/live-preview-react": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/storage-vercel-blob": "3.97.0",
     "@payloadcms/translations": "3.97.0",

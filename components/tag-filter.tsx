@@ -2,18 +2,27 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { localePath, type Locale } from "@/lib/i18n";
 
 interface TagFilterProps {
+  locale: Locale;
   allTags: string[];
   currentTag?: string;
   initialVisibleCount?: number;
 }
 
+const TEXT = {
+  id: { all: "Semua", more: "lainnya", less: "Sembunyikan" },
+  en: { all: "All", more: "more", less: "Show less" },
+};
+
 export default function TagFilter({
+  locale,
   allTags,
   currentTag,
   initialVisibleCount = 12,
 }: TagFilterProps) {
+  const text = TEXT[locale];
   const [showAll, setShowAll] = useState(false);
 
   const visibleTags = showAll ? allTags : allTags.slice(0, initialVisibleCount);
@@ -21,14 +30,14 @@ export default function TagFilter({
 
   return (
     <div className="flex flex-wrap gap-2 justify-center mb-10">
-      <Link href="/blog" className={`tag-pill${!currentTag ? " active" : ""}`}>
-        Semua
+      <Link href={localePath(locale, "/blog")} className={`tag-pill${!currentTag ? " active" : ""}`}>
+        {text.all}
       </Link>
 
       {visibleTags.map((t) => (
         <Link
           key={t}
-          href={`/blog?tag=${encodeURIComponent(t)}`}
+          href={localePath(locale, `/blog?tag=${encodeURIComponent(t)}`)}
           className={`tag-pill${currentTag === t ? " active" : ""}`}
         >
           {t}
@@ -40,7 +49,7 @@ export default function TagFilter({
           onClick={() => setShowAll(true)}
           className="tag-pill"
         >
-          +{hiddenCount} lainnya
+          +{hiddenCount} {text.more}
         </button>
       )}
 
@@ -49,7 +58,7 @@ export default function TagFilter({
           onClick={() => setShowAll(false)}
           className="tag-pill"
         >
-          Sembunyikan
+          {text.less}
         </button>
       )}
     </div>

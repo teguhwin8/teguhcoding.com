@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LOCALES, OG_LOCALE, localePath, type Locale } from "@/lib/i18n";
 
 export const SITE_URL = "https://teguhcoding.com";
 export const SITE_NAME = "Teguh Widodo";
@@ -54,9 +55,13 @@ export const ORGANIZATION = {
 } as const;
 
 interface PageMetadataInput {
+  locale: Locale;
   title: string;
   description: string;
+  /** Path without the language prefix. */
   path: string;
+  /** Languages this page exists in. */
+  locales?: readonly Locale[];
   ogTitle?: string;
   ogDescription?: string;
   image?: string | OgImage;
@@ -66,14 +71,16 @@ interface PageMetadataInput {
 }
 
 /**
- * Builds page metadata with canonical URL, Open Graph and Twitter tags.
+ * Builds page metadata with canonical URL, hreflang, Open Graph and Twitter tags.
  * Next.js shallow-merges `openGraph` per segment, so every page must
  * restate url/images instead of relying on the root layout.
  */
 export function pageMetadata({
+  locale,
   title,
   description,
   path,
+  locales = LOCALES,
   ogTitle,
   ogDescription,
   image = DEFAULT_OG,
@@ -83,17 +90,18 @@ export function pageMetadata({
 }: PageMetadataInput): Metadata {
   const socialTitle = ogTitle ?? title;
   const socialDescription = ogDescription ?? description;
+  const url = localePath(locale, path);
 
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url, ...(locales.length > 1 ? { languages: languageUrls(path) } : {}) },
     openGraph: {
       title: socialTitle,
       description: socialDescription,
-      url: path,
+      url,
       siteName: SITE_NAME,
-      locale: "id_ID",
+      locale: OG_LOCALE[locale],
       type,
       images: [image],
       ...(publishedTime ? { publishedTime } : {}),
@@ -109,10 +117,21 @@ export function pageMetadata({
   };
 }
 
+/** hreflang entries for a page that exists in every language. */
+export function languageUrls(path: string, base = ""): Record<string, string> {
+  return {
+    ...Object.fromEntries(LOCALES.map((locale) => [locale, base + localePath(locale, path)])),
+    "x-default": base + path,
+  };
+}
+
+/** Removes the backslashes Markdown uses to keep a symbol literal, as in "1\." or "snake\_case". */
+export const stripMarkdownEscapes = (markdown: string): string =>
+  markdown.replace(/\\([!-/:-@[-`{-~])/g, "$1");
+
 /** Converts markdown to a plain-text summary suitable for meta descriptions. */
 export function toDescription(markdown: string, maxLength = 160): string {
-  const text = markdown
-    .replace(/```[\s\S]*?```/g, " ")
+  const text = stripMarkdownEscapes(markdown.replace(/```[\s\S]*?```/g, " "))
     .replace(/`([^`]*)`/g, "$1")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
@@ -160,7 +179,7 @@ export function extractFaq(markdown: string): { question: string; answer: string
     .map((block) => {
       const [questionLine, ...rest] = block.split("\n");
       return {
-        question: questionLine.trim(),
+        question: stripMarkdownEscapes(questionLine).trim(),
         answer: toDescription(rest.join("\n"), 500),
       };
     })

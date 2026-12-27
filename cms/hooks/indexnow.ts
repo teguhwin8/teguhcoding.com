@@ -1,6 +1,8 @@
 import type { CollectionAfterChangeHook } from "payload";
 import { after } from "next/server";
 import type { Post } from "@/payload-types";
+import { isAutosave } from "../autosave";
+import { isLocale, localePath } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/seo";
 
 const HOST = new URL(SITE_URL).host;
@@ -12,6 +14,9 @@ export const submitToIndexNow: CollectionAfterChangeHook<Post> = ({ doc, req }) 
   const isLive =
     doc._status === "published" && new Date(doc.publishedAt).getTime() <= Date.now();
   if (process.env.VERCEL_ENV !== "production" || req.context.skipRevalidate || !isLive) return doc;
+  if (isAutosave(req)) return doc;
+  // `doc` holds the text of the language being edited.
+  const locale = isLocale(req.locale) ? req.locale : "id";
 
   after(async () => {
     try {
@@ -22,7 +27,7 @@ export const submitToIndexNow: CollectionAfterChangeHook<Post> = ({ doc, req }) 
           host: HOST,
           key: KEY,
           keyLocation: `${SITE_URL}/${KEY}.txt`,
-          urlList: [`${SITE_URL}/blog/${doc.slug}`, `${SITE_URL}/blog`],
+          urlList: [`/blog/${doc.slug}`, "/blog"].map((path) => SITE_URL + localePath(locale, path)),
         }),
         signal: AbortSignal.timeout(10_000),
       });

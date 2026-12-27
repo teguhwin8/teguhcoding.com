@@ -7,8 +7,29 @@ import { Search, X, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import type { PostSummary } from "@/lib/cms";
+import { localePath, type Locale } from "@/lib/i18n";
 
-export function SearchBar() {
+const TEXT = {
+  id: {
+    placeholder: "Cari artikel...",
+    clear: "Hapus",
+    empty: "Tidak ada hasil untuk",
+    all: "Lihat semua",
+    open: "Cari artikel (Ctrl+K)",
+    button: "Cari",
+  },
+  en: {
+    placeholder: "Search articles...",
+    clear: "Clear",
+    empty: "No results for",
+    all: "See all",
+    open: "Search articles (Ctrl+K)",
+    button: "Search",
+  },
+};
+
+export function SearchBar({ locale }: { locale: Locale }) {
+  const text = TEXT[locale];
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PostSummary[]>([]);
@@ -64,7 +85,7 @@ export function SearchBar() {
     if (!q.trim()) { setResults([]); setLoading(false); return; }
     setLoading(true);
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/search?locale=${locale}&q=${encodeURIComponent(q)}`);
       const data: PostSummary[] = await res.json();
       setResults(Array.isArray(data) ? data.slice(0, 6) : []);
     } catch {
@@ -72,7 +93,7 @@ export function SearchBar() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [locale]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -92,10 +113,10 @@ export function SearchBar() {
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (activeIndex >= 0 && results[activeIndex]) {
-        router.push(`/blog/${results[activeIndex].slug}`);
+        router.push(localePath(locale, `/blog/${results[activeIndex].slug}`));
         closeSearch();
       } else if (query.trim()) {
-        router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+        router.push(localePath(locale, `/search?q=${encodeURIComponent(query.trim())}`));
         closeSearch();
       }
     }
@@ -111,7 +132,7 @@ export function SearchBar() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
-      router.push(`/search?q=${encodeURIComponent(query.trim())}`);
+      router.push(localePath(locale, `/search?q=${encodeURIComponent(query.trim())}`));
       closeSearch();
     }
   };
@@ -154,7 +175,7 @@ export function SearchBar() {
                 value={query}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
-                placeholder="Cari artikel..."
+                placeholder={text.placeholder}
                 className="flex-1 py-4 bg-transparent text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none text-sm"
                 autoComplete="off"
               />
@@ -166,7 +187,7 @@ export function SearchBar() {
                   type="button"
                   onClick={() => { setQuery(""); setResults([]); inputRef.current?.focus(); }}
                   className="w-5 h-5 flex items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-subtle)] hover:text-[var(--text)] shrink-0 transition-colors"
-                  aria-label="Hapus"
+                  aria-label={text.clear}
                 >
                   <X size={10} />
                 </button>
@@ -180,7 +201,7 @@ export function SearchBar() {
                   return (
                     <li key={post.slug}>
                       <Link
-                        href={`/blog/${post.slug}`}
+                        href={localePath(locale, `/blog/${post.slug}`)}
                         onClick={closeSearch}
                         className={`flex flex-col px-4 py-3 transition-colors ${
                           idx === activeIndex ? "bg-[var(--surface)]" : "hover:bg-[var(--surface)]"
@@ -209,7 +230,7 @@ export function SearchBar() {
             {/* Empty */}
             {!loading && query.trim() && results.length === 0 && (
               <div className="px-4 py-10 text-center text-sm text-[var(--text-subtle)]">
-                Tidak ada hasil untuk &ldquo;{query}&rdquo;
+                {text.empty} &ldquo;{query}&rdquo;
               </div>
             )}
 
@@ -228,7 +249,7 @@ export function SearchBar() {
                   onClick={handleSubmit as unknown as React.MouseEventHandler}
                   className="text-xs font-medium text-[var(--text)] hover:underline"
                 >
-                  Lihat semua →
+                  {text.all} →
                 </button>
               )}
             </div>
@@ -244,10 +265,10 @@ export function SearchBar() {
       <button
         onClick={() => { setIsOpen(true); setTimeout(() => inputRef.current?.focus(), 50); }}
         className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors bg-white text-xs"
-        aria-label="Cari artikel (Ctrl+K)"
+        aria-label={text.open}
       >
         <Search size={13} />
-        <span className="hidden sm:inline">Cari</span>
+        <span className="hidden sm:inline">{text.button}</span>
         <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] border border-[var(--border)] rounded-full bg-[var(--surface)] text-[var(--text-subtle)] font-sans ml-0.5">
           ⌘K
         </kbd>

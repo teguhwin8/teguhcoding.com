@@ -10,6 +10,7 @@ import type {
 import { z } from "zod";
 import { WHATSAPP_URL } from "@/lib/chatbot/constants";
 import { buildSystemPrompt } from "@/lib/chatbot/knowledge";
+import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n";
 import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
 import { saveLead } from "@/lib/leads";
 import { sendLeadToTelegram } from "@/lib/telegram";
@@ -26,6 +27,7 @@ const MESSAGE_SCHEMA = z.object({
 });
 
 const BODY_SCHEMA = z.object({
+  locale: z.enum(LOCALES).default(DEFAULT_LOCALE),
   messages: z.array(MESSAGE_SCHEMA).min(1).max(MAX_USER_MESSAGES * 2),
 });
 
@@ -60,7 +62,22 @@ const TOOLS: FunctionTool[] = [
   },
 ];
 
-const FALLBACK_TEXT = `Maaf, asisten sedang bermasalah. Silakan hubungi Teguh langsung lewat WhatsApp: ${WHATSAPP_URL}`;
+const TEXT = {
+  id: {
+    fallback: `Maaf, asisten sedang bermasalah. Silakan hubungi Teguh langsung lewat WhatsApp: ${WHATSAPP_URL}`,
+    invalid: "Pesan tidak valid. Muat ulang halaman lalu coba lagi.",
+    tooLong: `Pesan terlalu panjang. Maksimal ${MAX_USER_CHARS} karakter.`,
+    limit: `Obrolan ini sudah mencapai batas. Untuk lanjut, hubungi Teguh lewat WhatsApp: ${WHATSAPP_URL}`,
+    tooFast: "Terlalu banyak pesan dalam waktu singkat. Coba lagi beberapa menit lagi.",
+  },
+  en: {
+    fallback: `Sorry, the assistant is having trouble. Please contact Teguh directly on WhatsApp: ${WHATSAPP_URL}`,
+    invalid: "The message is not valid. Reload the page and try again.",
+    tooLong: `The message is too long. The limit is ${MAX_USER_CHARS} characters.`,
+    limit: `This chat has reached its limit. To continue, contact Teguh on WhatsApp: ${WHATSAPP_URL}`,
+    tooFast: "Too many messages in a short time. Try again in a few minutes.",
+  },
+};
 
 const isRateLimited = createRateLimiter(10 * 60 * 1000, 30);
 const isLeadLimited = createRateLimiter(60 * 60 * 1000, 3);
@@ -143,12 +160,6 @@ async function runTool(
 }
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.OPENAI_CHAT_API_KEY;
-  if (!apiKey) {
-    console.error("[api/chat] missing OPENAI_CHAT_API_KEY");
-    return jsonError(FALLBACK_TEXT, 503);
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -158,27 +169,32 @@ export async function POST(request: NextRequest) {
 
   const parsed = BODY_SCHEMA.safeParse(body);
   if (!parsed.success) {
-    return jsonError("Pesan tidak valid. Muat ulang halaman lalu coba lagi.", 400);
+    return jsonError(TEXT.id.invalid, 400);
   }
 
-  const { messages } = parsed.data;
+  const { locale, messages } = parsed.data;
+  const text = TEXT[locale];
+
+  const apiKey = process.env.OPENAI_CHAT_API_KEY;
+  if (!apiKey) {
+    console.error("[api/chat] missing OPENAI_CHAT_API_KEY");
+    return jsonError(text.fallback, 503);
+  }
+
   const userMessages = messages.filter((m) => m.role === "user");
   if (messages[messages.length - 1].role !== "user") {
-    return jsonError("Pesan tidak valid. Muat ulang halaman lalu coba lagi.", 400);
+    return jsonError(text.invalid, 400);
   }
   if (userMessages.some((m) => m.content.length > MAX_USER_CHARS)) {
-    return jsonError(`Pesan terlalu panjang. Maksimal ${MAX_USER_CHARS} karakter.`, 400);
+    return jsonError(text.tooLong, 400);
   }
   if (userMessages.length > MAX_USER_MESSAGES) {
-    return jsonError(
-      `Obrolan ini sudah mencapai batas. Untuk lanjut, hubungi Teguh lewat WhatsApp: ${WHATSAPP_URL}`,
-      429
-    );
+    return jsonError(text.limit, 429);
   }
 
   const ip = getClientIp(request);
   if (isRateLimited(ip)) {
-    return jsonError("Terlalu banyak pesan dalam waktu singkat. Coba lagi beberapa menit lagi.", 429);
+    return jsonError(text.tooFast, 429);
   }
 
   const openai = new OpenAI({ apiKey });
@@ -189,15 +205,15 @@ export async function POST(request: NextRequest) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let wroteText = false;
-      const write = (text: string) => {
-        controller.enqueue(encoder.encode(text));
+      const write = (chunk: string) => {
+        controller.enqueue(encoder.encode(chunk));
         wroteText = true;
       };
 
       let input: ResponseInputItem[] = messages.map((m) => ({ role: m.role, content: m.content }));
 
       try {
-        const instructions = await buildSystemPrompt();
+        const instructions = await buildSystemPrompt(locale);
         for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
           const events = await openai.responses.create(
             {
@@ -241,11 +257,11 @@ export async function POST(request: NextRequest) {
           input = [...input, ...(output as ResponseInputItem[]), ...results];
         }
 
-        if (!wroteText) write(FALLBACK_TEXT);
+        if (!wroteText) write(text.fallback);
       } catch (error) {
         if (!request.signal.aborted) {
           console.error("[api/chat] failed", error);
-          write(wroteText ? `\n\n${FALLBACK_TEXT}` : FALLBACK_TEXT);
+          write(wroteText ? `\n\n${text.fallback}` : text.fallback);
         }
       } finally {
         controller.close();
