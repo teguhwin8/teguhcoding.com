@@ -1,8 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { BOT_NAME, WHATSAPP_URL } from "@/lib/chatbot/constants";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -195,145 +195,133 @@ export default function ChatWidget({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <AnimatePresence>
-        {!open && (
-          <motion.button
-            key="chat-launcher"
-            type="button"
-            onClick={() => setOpen(true)}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[var(--text)] px-4 py-3 text-sm font-medium text-white shadow-lg hover:bg-[var(--accent-hover)] transition-colors"
-            aria-label={`${text.open} ${botName}`}
-          >
-            <MessageCircle size={18} />
-            <span className="hidden sm:inline">{text.ask} {botName}</span>
-          </motion.button>
-        )}
-      </AnimatePresence>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="btn-primary fixed bottom-5 right-5 z-40 min-h-[48px] min-w-[48px] !px-3 shadow-float sm:!px-5"
+          aria-label={`${text.open} ${botName}`}
+        >
+          <MessageCircle size={20} aria-hidden="true" />
+          <span className="hidden sm:inline">{text.ask} {botName}</span>
+        </button>
+      )}
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="chat-panel"
-            role="dialog"
-            aria-label={`${text.dialog} ${botName}`}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[560px] sm:max-h-[calc(100vh-2.5rem)] sm:w-[380px] sm:rounded-2xl sm:border sm:border-[var(--border)] sm:shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-              <div>
-                <p className="text-sm font-semibold text-[var(--text)]">{botName}</p>
-                <p className="text-xs text-[var(--text-muted)]">{text.subtitle}</p>
-              </div>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
-                  aria-label={text.reset}
-                  title={text.reset}
-                >
-                  <RotateCcw size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg p-2 text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
-                  aria-label={text.close}
-                >
-                  <X size={18} />
-                </button>
-              </div>
+      {open && (
+        <div
+          role="dialog"
+          aria-label={`${text.dialog} ${botName}`}
+          className="fixed inset-0 z-[60] flex flex-col bg-page sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[580px] sm:max-h-[calc(100vh-2.5rem)] sm:w-[400px] sm:overflow-hidden sm:rounded-lg sm:border sm:border-line sm:shadow-float"
+        >
+          <div className="flex items-center gap-3 border-b border-line py-3 pl-4 pr-2">
+            <Image src="/favicon/favicon-96x96.png" alt="" width={40} height={40} className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="t-label">{botName}</p>
+              <p className="t-meta text-ink-subtle">{text.subtitle}</p>
             </div>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={reset}
+                className="btn-icon"
+                aria-label={text.reset}
+                title={text.reset}
+              >
+                <RotateCcw size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="btn-icon"
+                aria-label={text.close}
+              >
+                <X size={20} />
+              </button>
+            </div>
+          </div>
 
-            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-              {messages.map((m, i) => (
-                <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
-                  <div
-                    className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                      m.role === "user"
-                        ? "bg-[var(--text)] text-white rounded-br-md"
-                        : m.error
-                          ? "border border-red-200 bg-red-50 text-red-700 rounded-bl-md"
-                          : "bg-[var(--surface)] text-[var(--text)] rounded-bl-md"
-                    }`}
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+            {messages.map((m, i) => (
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+                <div
+                  className={`t-small max-w-[85%] whitespace-pre-wrap rounded-md px-3.5 py-2.5 ${
+                    m.role === "user"
+                      ? "bg-brand-tint"
+                      : m.error
+                        ? "bg-danger-tint text-danger"
+                        : "bg-surface"
+                  }`}
+                >
+                  {m.content ? (
+                    <Linkified text={m.content} />
+                  ) : (
+                    <span className="inline-flex gap-1 py-1" aria-label={text.typing}>
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-subtle" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-subtle [animation-delay:150ms]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-subtle [animation-delay:300ms]" />
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {showQuickReplies && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {text.quickReplies.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => send(q)}
+                    className="t-meta rounded-md border border-control px-3 py-2 text-left transition-colors hover:border-brand hover:text-brand"
                   >
-                    {m.content ? (
-                      <Linkified text={m.content} />
-                    ) : (
-                      <span className="inline-flex gap-1 py-1" aria-label={text.typing}>
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)] [animation-delay:150ms]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)] [animation-delay:300ms]" />
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-
-              {showQuickReplies && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {text.quickReplies.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => send(q)}
-                      className="rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-xs text-[var(--text)] hover:bg-[var(--surface)]"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                send(input);
-              }}
-              className="border-t border-[var(--border)] px-3 pb-3 pt-3"
-            >
-              <div className="flex items-end gap-2">
-                <textarea
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value.slice(0, MAX_CHARS))}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                      e.preventDefault();
-                      send(input);
-                    }
-                  }}
-                  rows={1}
-                  placeholder={text.placeholder}
-                  aria-label={text.inputLabel}
-                  className="form-input max-h-28 min-h-[42px] flex-1 resize-none"
-                />
-                <button
-                  type="submit"
-                  disabled={loading || !input.trim()}
-                  className="btn-primary h-[42px] px-3 disabled:cursor-not-allowed disabled:opacity-40"
-                  aria-label={text.send}
-                >
-                  <Send size={16} />
-                </button>
+                    {q}
+                  </button>
+                ))}
               </div>
-              <p className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
-                {text.direct}{" "}
-                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="underline">
-                  WhatsApp Teguh
-                </a>
-              </p>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            )}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+            className="border-t border-line p-4"
+          >
+            <div className="flex items-end gap-2">
+              <textarea
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value.slice(0, MAX_CHARS))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    send(input);
+                  }
+                }}
+                rows={1}
+                placeholder={text.placeholder}
+                aria-label={text.inputLabel}
+                className="form-input max-h-28 flex-1 resize-none"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="btn-primary w-11 shrink-0 !px-0"
+                aria-label={text.send}
+              >
+                <Send size={18} />
+              </button>
+            </div>
+            <p className="t-meta mt-3 text-ink-subtle">
+              {text.direct}{" "}
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="link-inline">
+                WhatsApp Teguh
+              </a>
+            </p>
+          </form>
+        </div>
+      )}
     </>
   );
 }

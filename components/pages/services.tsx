@@ -1,8 +1,12 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { JsonLd } from "@/components/json-ld";
+import { CtaBand } from "@/components/cta-band";
 import { FaqSection } from "@/components/faq-section";
+import { JsonLd } from "@/components/json-ld";
+import { PageHeader } from "@/components/page-header";
+import { PriceList } from "@/components/price-list";
+import { SectionHeading } from "@/components/section-heading";
 import { getProjects, getServices, type Services } from "@/lib/cms";
 import { whatsappConsultUrl } from "@/lib/chatbot/constants";
 import { localePath, type Locale, type Localized } from "@/lib/i18n";
@@ -13,21 +17,18 @@ const PATH = "/jasa-pembuatan-website";
 const TEXT = {
   id: {
     title: "Harga Jasa Pembuatan Website & Aplikasi di Yogyakarta | Teguh Widodo",
-    heading: "Jasa Pembuatan Website & Aplikasi Web",
+    heading: "Jasa pembuatan website dan aplikasi web",
     breadcrumb: "Jasa Pembuatan Website",
     catalog: "Layanan PT Kreasi Web Nusantara",
     consult: "Konsultasi gratis via WhatsApp",
-    portfolio: "Lihat portfolio",
-    services: "Layanan & kisaran harga",
+    portfolio: "Lihat proyek",
+    services: "Layanan dan kisaran harga",
     disclaimer:
       "Angka di atas kisaran. Harga final ditulis di penawaran setelah kebutuhan Anda jelas.",
-    process: "Proses Kerja",
-    examples: "Contoh Proyek",
-    faq: "Pertanyaan yang Sering Diajukan",
-    ctaTitle: "Siap membuat website?",
-    ctaText: "Konsultasi awal gratis. Biasanya dibalas di hari yang sama.",
-    whatsapp: "WhatsApp Teguh",
-    contact: "Halaman kontak",
+    process: "Proses kerja",
+    examples: "Contoh hasil kerja",
+    allProjects: "Semua proyek",
+    faq: "Pertanyaan yang sering diajukan",
     steps: [
       {
         title: "Konsultasi gratis",
@@ -49,21 +50,18 @@ const TEXT = {
   },
   en: {
     title: "Website & Web App Development Pricing in Yogyakarta | Teguh Widodo",
-    heading: "Website & Web App Development",
+    heading: "Website and web app development",
     breadcrumb: "Web Development Services",
     catalog: "PT Kreasi Web Nusantara services",
     consult: "Free consultation on WhatsApp",
-    portfolio: "See the portfolio",
-    services: "Services & price ranges",
+    portfolio: "See the projects",
+    services: "Services and price ranges",
     disclaimer:
       "The figures above are ranges in Indonesian rupiah. The final price goes in the quote once your needs are clear.",
-    process: "How It Works",
-    examples: "Example Projects",
-    faq: "Frequently Asked Questions",
-    ctaTitle: "Ready to build your website?",
-    ctaText: "The first consultation is free. I usually reply the same day.",
-    whatsapp: "WhatsApp Teguh",
-    contact: "Contact page",
+    process: "How it works",
+    examples: "Selected work",
+    allProjects: "All projects",
+    faq: "Frequently asked questions",
     steps: [
       {
         title: "Free consultation",
@@ -96,19 +94,19 @@ export async function servicesMetadata(locale: Locale): Promise<Metadata> {
 
 function Intro({ locale }: { locale: Locale }) {
   const about = (
-    <Link href={localePath(locale, "/about")} className="underline underline-offset-2">
+    <Link href={localePath(locale, "/about")} className="link-inline">
       Teguh Widodo
     </Link>
   );
   if (locale === "en") {
     return (
       <>
-        <p className="text-[var(--text-muted)] leading-relaxed mb-4">
+        <p>
           I am {about}, a developer in Yogyakarta, Indonesia, building websites since 2018. Landing
           pages, company profiles, school websites, online stores, and custom apps, including
           security and maintenance once they are live.
         </p>
-        <p className="text-[var(--text-muted)] leading-relaxed mb-8">
+        <p>
           Official invoices and receipts are issued by PT Kreasi Web Nusantara, the company I run.
           The person you talk to and the person doing the work is still me.
         </p>
@@ -117,12 +115,12 @@ function Intro({ locale }: { locale: Locale }) {
   }
   return (
     <>
-      <p className="text-[var(--text-muted)] leading-relaxed mb-4">
+      <p>
         Saya {about}, developer di Yogyakarta yang membuat website sejak 2018. Landing page, company
         profile, website sekolah, toko online, sampai aplikasi custom, termasuk keamanan dan
         perawatannya setelah jadi.
       </p>
-      <p className="text-[var(--text-muted)] leading-relaxed mb-8">
+      <p>
         Tagihan dan kuitansi resmi diterbitkan atas nama PT Kreasi Web Nusantara, perusahaan yang
         saya pimpin. Yang Anda ajak bicara dan yang mengerjakan tetap saya sendiri.
       </p>
@@ -178,66 +176,39 @@ export async function ServicesPage({ locale }: { locale: Locale }) {
   );
 
   return (
-    <div className="min-h-screen pt-24 pb-20 px-6">
+    <div className="page page-top">
       <JsonLd data={buildJsonLd(locale, services)} />
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="mb-14 max-w-3xl">
-          <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
-            Teguh Widodo · PT Kreasi Web Nusantara
-          </p>
-          <h1 className="text-4xl font-semibold text-[var(--text)] tracking-tight mb-4">
-            {text.heading}
-          </h1>
-          <Intro locale={locale} />
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={whatsappConsultUrl(locale)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-            >
-              <MessageCircle size={15} />
-              {text.consult}
-            </a>
-            <Link href={localePath(locale, "/projects")} className="btn-secondary">
-              {text.portfolio}
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        </div>
-
-        {/* Services */}
-        <section className="mb-16" aria-labelledby="layanan-heading">
-          <h2
-            id="layanan-heading"
-            className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6"
+      <PageHeader title={text.heading}>
+        <Intro locale={locale} />
+        <div className="flex flex-wrap gap-3 pt-2 sm:gap-4">
+          <a
+            href={whatsappConsultUrl(locale)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary w-full sm:w-auto"
           >
-            {text.services}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <MessageCircle size={18} aria-hidden="true" />
+            {text.consult}
+          </a>
+          <Link href={localePath(locale, "/projects")} className="btn-secondary w-full sm:w-auto">
+            {text.portfolio}
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </div>
+      </PageHeader>
+
+      <div className="space-y-14 md:space-y-24">
+        <section aria-labelledby="layanan-heading">
+          <SectionHeading id="layanan-heading" title={text.services} />
+          <div className="space-y-10 md:space-y-12">
             {services.groups.map((group) => (
-              <div key={group.category} className="clean-card p-6">
-                <h3 className="text-base font-semibold text-[var(--text)] mb-3">
-                  {group.category}
-                </h3>
-                <ul className="divide-y divide-[var(--border)] text-sm leading-relaxed">
-                  {group.items.map((item) => (
-                    <li
-                      key={item.key}
-                      className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0"
-                    >
-                      <span className="text-[var(--text-muted)]">{item.name}</span>
-                      <span className="font-medium text-[var(--text)]">
-                        {item.price}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+              <div key={group.category} className="grid gap-x-8 gap-y-4 lg:grid-cols-[220px_1fr]">
+                <h3 className="t-h3 text-ink-muted lg:pt-4">{group.category}</h3>
+                <PriceList items={group.items} />
               </div>
             ))}
           </div>
-          <ul className="mt-6 space-y-1 text-sm text-[var(--text-muted)]">
+          <ul className="t-small mt-8 max-w-text space-y-2 text-ink-muted">
             <li>{text.disclaimer}</li>
             {included.map((t) => (
               <li key={t.key}>{t.text}</li>
@@ -245,77 +216,39 @@ export async function ServicesPage({ locale }: { locale: Locale }) {
           </ul>
         </section>
 
-        {/* Process */}
-        <section className="mb-16" aria-labelledby="proses-heading">
-          <h2
-            id="proses-heading"
-            className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6"
-          >
-            {text.process}
-          </h2>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section aria-labelledby="proses-heading">
+          <SectionHeading id="proses-heading" title={text.process} />
+          <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {text.steps.map((step, i) => (
-              <li key={step.title} className="clean-card p-5">
-                <span className="text-xs text-[var(--text-subtle)]">0{i + 1}</span>
-                <h3 className="text-sm font-semibold text-[var(--text)] mt-1 mb-2">
-                  {step.title}
+              <li key={step.title} className="border-t border-line pt-4">
+                <h3 className="t-h3">
+                  {i + 1}. {step.title}
                 </h3>
-                <p className="text-sm text-[var(--text-muted)] leading-relaxed">{step.text}</p>
+                <p className="t-small mt-2 text-ink-muted">{step.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* Portfolio */}
-        <section className="mb-16" aria-labelledby="portfolio-heading">
-          <h2
+        <section aria-labelledby="portfolio-heading">
+          <SectionHeading
             id="portfolio-heading"
-            className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6"
-          >
-            {text.examples}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            title={text.examples}
+            link={{ href: localePath(locale, "/projects"), label: text.allProjects }}
+          />
+          <div className="grid gap-4 md:grid-cols-3 md:gap-6">
             {projects.map((project) => (
-              <Link key={project.slug} href={project.link} className="clean-card p-5 block">
-                <h3 className="text-sm font-semibold text-[var(--text)] mb-1.5">
-                  {project.title}
-                </h3>
-                <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                  {project.description}
-                </p>
+              <Link key={project.slug} href={project.link} className="card card-link block p-6">
+                <h3 className="card-title t-h3 transition-colors">{project.title}</h3>
+                <p className="t-small mt-2 text-ink-muted">{project.description}</p>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* FAQ */}
-        <div className="mb-16">
-          <FaqSection items={services.faq} title={text.faq} />
-        </div>
+        <FaqSection items={services.faq} title={text.faq} />
 
-        {/* CTA */}
-        <section className="clean-card p-8 text-center">
-          <h2 className="text-xl font-semibold text-[var(--text)] mb-2">
-            {text.ctaTitle}
-          </h2>
-          <p className="text-sm text-[var(--text-muted)] mb-6">
-            {text.ctaText}
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <a
-              href={whatsappConsultUrl(locale)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-            >
-              <MessageCircle size={15} />
-              {text.whatsapp}
-            </a>
-            <Link href={localePath(locale, "/contact")} className="btn-secondary">
-              {text.contact}
-            </Link>
-          </div>
-        </section>
+        <CtaBand locale={locale} />
       </div>
     </div>
   );

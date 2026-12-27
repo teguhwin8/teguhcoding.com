@@ -19,13 +19,13 @@ export async function PreviewPage({ locale, id }: { locale: Locale; id: string }
   return (
     <>
       <LivePreviewRefresh />
-      <p className="fixed bottom-4 left-4 z-50 rounded-lg bg-black px-3 py-2 text-xs text-white">
+      <p className="fixed bottom-4 left-4 z-50 t-meta rounded-md bg-navy px-3 py-2 text-on-brand">
         Pratinjau: versi terakhir yang disimpan, termasuk draft
       </p>
       {post.content ? (
         <BlogArticle locale={locale} post={post} />
       ) : (
-        <p className="mx-auto min-h-screen max-w-3xl px-6 pt-32 text-[var(--text-muted)]">
+        <p className="page page-top min-h-screen text-ink-muted">
           {locale === "en"
             ? "Belum ada terjemahan Inggris. Isi artikel yang kamu tulis akan muncul di sini."
             : "Isi artikel yang kamu tulis akan muncul di sini."}

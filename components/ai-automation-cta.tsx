@@ -1,5 +1,4 @@
-import React from "react";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 import type { Locale } from "@/lib/i18n";
 
@@ -50,60 +49,35 @@ interface AiAutomationCtaProps {
 export default function AiAutomationCta({ locale, className = "" }: AiAutomationCtaProps) {
   const text = TEXT[locale];
   return (
-    <aside
-      aria-label={text.label}
-      className={`rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[var(--surface)] to-[var(--bg-card)] p-6 md:p-8 my-10 relative overflow-hidden clean-card ${className}`}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-[var(--text)] text-[var(--bg)]">
-          <Sparkles size={13} />
-          {text.badge}
-        </span>
-        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md">
-          {text.discount}
-        </span>
-      </div>
+    <aside aria-label={text.label} className={`my-12 rounded-lg bg-surface p-6 md:p-8 ${className}`}>
+      <p className="t-meta text-ink-subtle">
+        {text.badge} · {text.discount}
+      </p>
+      <h2 className="t-h3 mt-2">{text.title}</h2>
+      <p className="t-small mt-3 text-ink-muted">{text.text}</p>
 
-      <div className="space-y-3">
-        <h3 className="text-xl md:text-2xl font-semibold text-[var(--text)] tracking-tight">
-          {text.title}
-        </h3>
-        <p className="text-sm md:text-base text-[var(--text-muted)] leading-relaxed">
-          {text.text}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-6">
+      <ul className="t-small my-6 grid gap-2 sm:grid-cols-2">
         {text.points.map((point) => (
-          <div key={point} className="flex items-center gap-2 text-xs md:text-sm text-[var(--text)]">
-            <Check size={16} className="text-emerald-500 shrink-0" />
-            <span>{point}</span>
-          </div>
+          <li key={point} className="flex items-start gap-2">
+            <Check size={18} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+            {point}
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t border-[var(--border)]">
-        <div>
-          <span className="text-xs text-[var(--text-subtle)] block">{text.promo}</span>
-          <span className="text-lg md:text-xl font-bold text-[var(--text)]">
-            {text.price} <span className="text-xs font-normal text-[var(--text-muted)]">{text.period}</span>
-          </span>
-        </div>
-
-        <a
-          href="/go/hostinger-ai"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary justify-center text-sm font-medium py-2.5 px-5"
-        >
-          <span>{text.button}</span>
-          <ArrowRight size={16} />
+      <div className="flex flex-col justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
+        <p>
+          <span className="t-meta block text-ink-subtle">{text.promo}</span>
+          <span className="t-h3">{text.price}</span>
+          <span className="t-small text-ink-muted">{text.period}</span>
+        </p>
+        <a href="/go/hostinger-ai" target="_blank" rel="noopener noreferrer" className="btn-secondary">
+          {text.button}
+          <ArrowRight size={18} aria-hidden="true" />
         </a>
       </div>
 
-      <p className="mt-3 text-[11px] text-[var(--text-subtle)]">
-        {text.note}
-      </p>
+      <p className="t-meta mt-4 font-normal text-ink-subtle">{text.note}</p>
     </aside>
   );
 }

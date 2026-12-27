@@ -11,17 +11,49 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
-      },
+      // Tag, tombol dan kolom isian, lalu kartu dan gambar. Lihat DESIGN.md.
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        sm: "6px",
+        md: "10px",
+        lg: "16px",
+      },
+      boxShadow: {
+        float: "var(--shadow-float)",
+      },
+      maxWidth: {
+        text: "var(--text-width)",
+      },
+      fontFamily: {
+        sans: ["var(--font-jakarta)", "system-ui", "-apple-system", "sans-serif"],
       },
       colors: {
+        brand: {
+          DEFAULT: "var(--brand)",
+          hover: "var(--brand-hover)",
+          tint: "var(--brand-tint)",
+        },
+        "on-brand": {
+          DEFAULT: "var(--on-brand)",
+          muted: "var(--on-brand-muted)",
+        },
+        navy: "var(--navy)",
+        page: "var(--page)",
+        surface: "var(--surface)",
+        line: "var(--line)",
+        control: "var(--control)",
+        ink: {
+          DEFAULT: "var(--ink)",
+          muted: "var(--ink-muted)",
+          subtle: "var(--ink-subtle)",
+        },
+        success: {
+          DEFAULT: "var(--success)",
+          tint: "var(--success-tint)",
+        },
+        danger: {
+          DEFAULT: "var(--danger)",
+          tint: "var(--danger-tint)",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

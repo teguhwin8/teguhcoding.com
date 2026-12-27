@@ -9,6 +9,8 @@ Teguh Coding adalah personal website dan tech blog yang dibangun dengan Next.js 
 **Content**: Payload CMS + PostgreSQL, isi artikel ditulis dalam Markdown  
 **Deployment**: Vercel
 
+**Tampilan**: baca `DESIGN.md` sebelum mengubah UI. Warna, ukuran tulisan, dan komponen yang boleh dipakai ada di sana.
+
 ## Architecture & Technology Stack
 
 ### Core Technologies
@@ -17,7 +19,6 @@ Teguh Coding adalah personal website dan tech blog yang dibangun dengan Next.js 
 - **TypeScript**: 5.3.3
 - **Styling**: Tailwind CSS 3.4.1 dengan tailwindcss-animate
 - **UI Components**: Radix UI (comprehensive component library)
-- **Animations**: Framer Motion 12.0.6
 - **Forms**: React Hook Form + Zod validation
 - **AI Integration**: OpenAI API untuk content generation
 
@@ -68,13 +69,15 @@ teguhcoding.com/
 │   ├── navigation.tsx            # Main navigation
 │   ├── footer.tsx                # Site footer
 │   ├── article-card.tsx          # Blog post card
+│   ├── page-header.tsx, section-heading.tsx # Judul halaman dan judul bagian
+│   ├── project-card.tsx, price-list.tsx, history-item.tsx, cta-band.tsx
+│   ├── cover-image.tsx, article-cover.tsx # Cover artikel, dibuat otomatis kalau gambarnya tidak ada
 │   ├── featured-projects.tsx    # Project showcase
 │   ├── latest-blog.tsx          # Latest blog posts
 │   ├── contact-form.tsx         # Contact form component
 │   ├── search-bar.tsx           # Search component
 │   ├── tag-filter.tsx           # Tag filtering
-│   ├── table-of-contents.tsx    # ToC for blog posts
-│   └── theme-toggle.tsx         # Dark/light mode toggle
+│   └── table-of-contents.tsx    # ToC for blog posts
 ├── lib/                          # Utility functions
 │   ├── i18n.ts                   # Daftar bahasa, alamat per bahasa, format tanggal
 │   ├── cms.ts                    # Semua pembacaan konten dari Payload (dengan cache)
@@ -136,9 +139,8 @@ teguhcoding.com/
 - **Error Handling**: Comprehensive error handling dan user feedback
 
 ### 5. UI/UX Features
-- **Dark Mode**: next-themes untuk dark/light mode toggle
+- **Tema**: satu tema terang
 - **Responsive**: Mobile-first responsive design
-- **Animations**: Framer Motion untuk smooth transitions
 - **Toast Notifications**: Sonner untuk user feedback
 - **SEO**: Optimized meta tags, sitemap, robots.txt
 
@@ -409,7 +411,6 @@ Menambah file di `content/blog/` tidak lagi menerbitkan artikel.
 - [ ] Individual blog post renders markdown correctly
 - [ ] Search functionality works
 - [ ] Tag filtering works
-- [ ] Dark mode toggle works
 - [ ] Contact form submits successfully
 - [ ] Responsive design works on mobile
 - [ ] Navigation works across all pages

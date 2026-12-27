@@ -2,225 +2,428 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Token desain. Nama dan aturannya sama dengan design system "Teguh Coding" (lihat DESIGN.md).
+ * Dipakai lewat class Tailwind, misalnya bg-brand, text-ink-muted, border-line.
+ */
 :root {
-  --bg: #ffffff;
-  --surface: #f5f5f5;
-  --bg-card: #ffffff;
-  --border: #e5e5e5;
-  --border-strong: #d0d0d0;
-  --text: #111111;
-  --text-muted: #6b7280;
-  --text-subtle: #9ca3af;
-  --accent: #111111;
-  --accent-hover: #333333;
-  --radius: 10px;
+  --brand: #054e9b;
+  --brand-hover: #043e7c;
+  --brand-tint: #e6effa;
+  --on-brand: #ffffff;
+  --on-brand-muted: #cfe0f3;
+  --navy: #0a2342;
+  --page: #ffffff;
+  --surface: #f4f7fb;
+  --line: #dfe5ec;
+  --control: #7d8794;
+  --ink: #0f1b2d;
+  --ink-muted: #4b5768;
+  --ink-subtle: #647082;
+  --success: #146c43;
+  --success-tint: #e7f5ed;
+  --danger: #b42318;
+  --danger-tint: #fdecea;
+
+  --shadow-float: 0 12px 40px rgba(10, 35, 66, 0.16);
+  --page-width: 1152px;
+  --text-width: 720px;
+  --gutter: 1.5rem;
+  --nav-height: 68px;
 }
 
-/* ─── Marquee animation ─── */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 28s linear infinite;
-}
-
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  color: var(--text);
-  background: var(--bg);
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
-}
-
-/* ─── Clean card ─── */
-.clean-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.clean-card:hover {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border-color: var(--border-strong);
-}
-
-/* ─── Primary button ─── */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--text);
-  color: #ffffff;
-  border: 1px solid var(--text);
-  border-radius: var(--radius);
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background 0.15s ease, transform 0.15s ease;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-/* ─── Secondary button ─── */
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--bg-card);
-  color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: border-color 0.15s ease, background 0.15s ease;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.btn-secondary:hover {
-  border-color: var(--text);
-  background: var(--bg-card);
-}
-
-/* ─── Tag pill ─── */
-.tag-pill {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background: var(--surface);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  transition: background 0.15s ease, color 0.15s ease;
-  text-decoration: none;
-}
-
-.tag-pill:hover,
-.tag-pill.active {
-  background: var(--text);
-  color: #ffffff;
-  border-color: var(--text);
-}
-
-/* ─── Section divider ─── */
-.section-divider {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 0;
-}
-
-/* ─── Prose (blog content) ─── */
-.prose p {
-  margin-bottom: 1.5rem !important;
-  line-height: 1.8 !important;
-  color: var(--text-muted);
-}
-
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4 {
-  margin-top: 2rem !important;
-  margin-bottom: 1rem !important;
-  color: var(--text);
-  font-weight: 600;
-}
-
-.prose img {
-  margin-top: 1.5rem !important;
-  margin-bottom: 1.5rem !important;
-  border-radius: var(--radius);
-}
-
-.prose ul,
-.prose ol {
-  color: var(--text-muted);
-}
-
-.prose a {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ─── Form inputs ─── */
-.form-input {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  color: var(--text);
-  font-size: 0.875rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  outline: none;
-}
-
-.form-input:focus {
-  border-color: var(--text);
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
-}
-
-.form-input::placeholder {
-  color: var(--text-subtle);
-}
-
-/* ─── shadcn compatibility ─── */
 @layer base {
+  /* Variabel komponen shadcn di components/ui. Nilainya mengikuti token di atas. */
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 6.7%;
+    --foreground: 216 50% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 6.7%;
+    --card-foreground: 216 50% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 6.7%;
-    --primary: 0 0% 6.7%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.9%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.9%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.625rem;
+    --popover-foreground: 216 50% 12%;
+    --primary: 211 94% 31%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 47% 97%;
+    --secondary-foreground: 216 50% 12%;
+    --muted: 214 47% 97%;
+    --muted-foreground: 215 16% 35%;
+    --accent: 213 67% 94%;
+    --accent-foreground: 211 94% 31%;
+    --destructive: 4 76% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 212 25% 90%;
+    --input: 214 10% 54%;
+    --ring: 211 94% 31%;
+  }
+
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--nav-height) + 1.5rem);
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.625rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: pretty;
+  }
+
+  :where(a, button, input, textarea, summary):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--on-brand);
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@layer components {
+  /* ─── Tipografi ─── */
+  .t-display {
+    font-size: 2.25rem;
+    line-height: 2.625rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
-  body {
-    @apply bg-background text-foreground;
+  .t-h1 {
+    font-size: 1.875rem;
+    line-height: 2.375rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .t-h2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .t-h3 {
+    font-size: 1.125rem;
+    line-height: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .t-lead {
+    font-size: 1rem;
+    line-height: 1.625rem;
+  }
+  .t-body {
+    font-size: 1rem;
+    line-height: 1.625rem;
+  }
+  .t-small {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+  }
+  .t-action {
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+  }
+  .t-label {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+  }
+  .t-meta {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+  }
+  @media (min-width: 768px) {
+    .t-display {
+      font-size: 3.5rem;
+      line-height: 3.875rem;
+    }
+    .t-h1 {
+      font-size: 2.5rem;
+      line-height: 3rem;
+    }
+    .t-h2 {
+      font-size: 1.75rem;
+      line-height: 2.25rem;
+    }
+    .t-lead {
+      font-size: 1.125rem;
+      line-height: 1.875rem;
+    }
+  }
+
+  /* ─── Lebar dan jarak halaman ─── */
+  .page {
+    width: 100%;
+    max-width: calc(var(--page-width) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .page-top {
+    padding-top: calc(var(--nav-height) + 3rem);
+    padding-bottom: 3.5rem;
+  }
+  .section {
+    padding-block: 3.5rem;
+  }
+  @media (min-width: 768px) {
+    .page-top {
+      padding-top: calc(var(--nav-height) + 4rem);
+      padding-bottom: 6rem;
+    }
+    .section {
+      padding-block: 6rem;
+    }
+  }
+
+  /* ─── Tombol dan link ─── */
+  .btn-primary,
+  .btn-secondary,
+  .btn-inverse {
+    @apply t-action;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .btn-primary:hover {
+    background: var(--brand-hover);
+  }
+  .btn-secondary {
+    background: var(--page);
+    color: var(--ink);
+    border-color: var(--control);
+  }
+  .btn-secondary:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
+  .btn-inverse {
+    background: var(--on-brand);
+    color: var(--navy);
+  }
+  .btn-inverse:hover {
+    background: var(--brand-tint);
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    background: var(--surface);
+    color: var(--ink-subtle);
+    border-color: var(--line);
+    cursor: not-allowed;
+  }
+  .btn-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: var(--ink-muted);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .btn-icon:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .link-action {
+    @apply t-action;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--brand);
+  }
+  .link-action:hover {
+    color: var(--brand-hover);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .link-inline {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link-inline:hover {
+    color: var(--brand-hover);
+  }
+
+  /* ─── Kartu, tag, status ─── */
+  .card {
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .card-link {
+    transition: border-color 0.15s ease;
+  }
+  .card-link:hover {
+    border-color: var(--brand);
+  }
+  .card-link:hover .card-title {
+    color: var(--brand);
+  }
+  .tag {
+    @apply t-meta;
+    display: inline-block;
+    padding: 0.25rem 0.625rem;
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink-muted);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  a.tag:hover,
+  button.tag:hover,
+  .tag.active {
+    background: var(--brand-tint);
+    color: var(--brand);
+  }
+  .status {
+    @apply t-label;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--success);
+  }
+  .status::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* ─── Kolom isian ─── */
+  .form-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5625rem 0.875rem;
+    background: var(--page);
+    border: 1px solid var(--control);
+    border-radius: 10px;
+    color: var(--ink);
+    /* 16px: di bawah ini iPhone memperbesar layar saat kolom disentuh. */
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .form-input:focus,
+  .form-input:focus-within {
+    border-color: var(--brand);
+    outline: 2px solid var(--brand);
+    outline-offset: -1px;
+  }
+  .form-input::placeholder {
+    color: var(--ink-subtle);
+    opacity: 1;
+  }
+}
+
+/* ─── Isi artikel ─── */
+.prose {
+  --tw-prose-body: var(--ink-muted);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--brand);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-bullets: var(--ink-subtle);
+  --tw-prose-counters: var(--ink-subtle);
+  --tw-prose-quotes: var(--ink);
+  --tw-prose-quote-borders: var(--line);
+  --tw-prose-hr: var(--line);
+  --tw-prose-code: var(--ink);
+  --tw-prose-pre-bg: var(--navy);
+  --tw-prose-th-borders: var(--control);
+  --tw-prose-td-borders: var(--line);
+  font-size: 1rem;
+  line-height: 1.75rem;
+}
+.prose p {
+  margin-block: 0 1.5rem;
+}
+.prose :where(h1, h2, h3, h4) {
+  margin: 2.5rem 0 1rem;
+}
+.prose :where(h1, h2) {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.prose :where(h3, h4) {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+  .prose :where(h1, h2) {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+}
+.prose img {
+  margin-block: 1.5rem;
+  border-radius: 16px;
+}
+.prose a {
+  font-weight: inherit;
+  text-underline-offset: 3px;
+}
+.prose :not(pre) > code {
+  padding: 0.125rem 0.375rem;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.prose code::before,
+.prose code::after {
+  content: none;
+}
+.prose pre {
+  border-radius: 10px;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

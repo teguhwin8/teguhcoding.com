@@ -3,9 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Search, X, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import type { PostSummary } from "@/lib/cms";
 import { localePath, type Locale } from "@/lib/i18n";
 
@@ -16,7 +15,6 @@ const TEXT = {
     empty: "Tidak ada hasil untuk",
     all: "Lihat semua",
     open: "Cari artikel (Ctrl+K)",
-    button: "Cari",
   },
   en: {
     placeholder: "Search articles...",
@@ -24,7 +22,6 @@ const TEXT = {
     empty: "No results for",
     all: "See all",
     open: "Search articles (Ctrl+K)",
-    button: "Search",
   },
 };
 
@@ -137,38 +134,25 @@ export function SearchBar({ locale }: { locale: Locale }) {
     }
   };
 
-  const modal = (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className="fixed inset-0 z-[9999] flex items-start justify-center px-4"
-          style={{ paddingTop: "80px" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-        >
+  const modal = isOpen && (
+        <div className="fixed inset-0 z-[9999] flex items-start justify-center px-4 pt-20">
           {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/25 backdrop-blur-sm"
-            onClick={closeSearch}
-          />
+          <div className="absolute inset-0 bg-navy/40" onClick={closeSearch} />
 
           {/* Panel */}
-          <motion.div
+          <div
             ref={containerRef}
-            className="relative w-full max-w-lg bg-white border border-[var(--border)] rounded-2xl shadow-2xl overflow-hidden"
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={text.open}
+            className="relative w-full max-w-lg overflow-hidden rounded-lg border border-line bg-page shadow-float"
           >
             {/* Input row */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 px-4 border-b border-[var(--border)]"
+              className="flex items-center gap-3 border-b border-line px-4"
             >
-              <Search size={15} className="text-[var(--text-subtle)] shrink-0" />
+              <Search size={18} className="shrink-0 text-ink-subtle" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
@@ -176,27 +160,28 @@ export function SearchBar({ locale }: { locale: Locale }) {
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
                 placeholder={text.placeholder}
-                className="flex-1 py-4 bg-transparent text-[var(--text)] placeholder-[var(--text-subtle)] focus:outline-none text-sm"
+                aria-label={text.placeholder}
+                className="min-w-0 flex-1 bg-transparent py-4 text-base text-ink placeholder:text-ink-subtle focus-visible:outline-none"
                 autoComplete="off"
               />
               {loading && (
-                <Loader2 size={15} className="text-[var(--text-subtle)] animate-spin shrink-0" />
+                <Loader2 size={18} className="shrink-0 animate-spin text-ink-subtle" />
               )}
               {!loading && query && (
                 <button
                   type="button"
                   onClick={() => { setQuery(""); setResults([]); inputRef.current?.focus(); }}
-                  className="w-5 h-5 flex items-center justify-center rounded-full bg-[var(--surface)] text-[var(--text-subtle)] hover:text-[var(--text)] shrink-0 transition-colors"
+                  className="btn-icon -mr-3"
                   aria-label={text.clear}
                 >
-                  <X size={10} />
+                  <X size={18} />
                 </button>
               )}
             </form>
 
             {/* Results */}
             {results.length > 0 && (
-              <ul className="max-h-64 overflow-y-auto divide-y divide-[var(--border)]">
+              <ul className="max-h-80 divide-y divide-line overflow-y-auto">
                 {results.map((post, idx) => {
                   return (
                     <li key={post.slug}>
@@ -204,21 +189,12 @@ export function SearchBar({ locale }: { locale: Locale }) {
                         href={localePath(locale, `/blog/${post.slug}`)}
                         onClick={closeSearch}
                         className={`flex flex-col px-4 py-3 transition-colors ${
-                          idx === activeIndex ? "bg-[var(--surface)]" : "hover:bg-[var(--surface)]"
+                          idx === activeIndex ? "bg-surface" : "hover:bg-surface"
                         }`}
                       >
-                        <div className="flex items-center gap-2 mb-0.5">
-                          {post.tags[0] && (
-                            <span className="text-[10px] px-2 py-0.5 bg-[var(--text)] text-white rounded-full font-medium shrink-0">
-                              {post.tags[0]}
-                            </span>
-                          )}
-                          <span className="font-medium text-[var(--text)] text-sm line-clamp-1">
-                            {post.title}
-                          </span>
-                        </div>
+                        <span className="t-label line-clamp-1">{post.title}</span>
                         {post.excerpt && (
-                          <p className="text-xs text-[var(--text-subtle)] line-clamp-1">{post.excerpt}</p>
+                          <span className="t-meta line-clamp-1 font-normal text-ink-subtle">{post.excerpt}</span>
                         )}
                       </Link>
                     </li>
@@ -229,16 +205,16 @@ export function SearchBar({ locale }: { locale: Locale }) {
 
             {/* Empty */}
             {!loading && query.trim() && results.length === 0 && (
-              <div className="px-4 py-10 text-center text-sm text-[var(--text-subtle)]">
+              <div className="t-small px-4 py-10 text-center text-ink-muted">
                 {text.empty} &ldquo;{query}&rdquo;
               </div>
             )}
 
             {/* Footer */}
-            <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--border)] bg-[var(--surface)]">
-              <span className="flex items-center gap-1 text-[11px] text-[var(--text-subtle)]">
+            <div className="flex min-h-[44px] items-center justify-between border-t border-line bg-surface px-4 py-2">
+              <span className="t-meta flex items-center gap-1 text-ink-subtle">
                 {["↑↓", "↵", "Esc"].map((k) => (
-                  <kbd key={k} className="px-1.5 py-0.5 border border-[var(--border)] rounded bg-white text-[10px]">
+                  <kbd key={k} className="rounded-sm border border-line bg-page px-1.5 py-0.5 font-sans">
                     {k}
                   </kbd>
                 ))}
@@ -247,31 +223,28 @@ export function SearchBar({ locale }: { locale: Locale }) {
                 <button
                   type="button"
                   onClick={handleSubmit as unknown as React.MouseEventHandler}
-                  className="text-xs font-medium text-[var(--text)] hover:underline"
+                  className="link-action"
                 >
-                  {text.all} →
+                  {text.all}
+                  <ArrowRight size={16} aria-hidden="true" />
                 </button>
               )}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 
   return (
     <>
       {/* Trigger */}
       <button
+        type="button"
         onClick={() => { setIsOpen(true); setTimeout(() => inputRef.current?.focus(), 50); }}
-        className="flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] transition-colors bg-white text-xs"
+        className="btn-icon"
         aria-label={text.open}
+        title={text.open}
       >
-        <Search size={13} />
-        <span className="hidden sm:inline">{text.button}</span>
-        <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] border border-[var(--border)] rounded-full bg-[var(--surface)] text-[var(--text-subtle)] font-sans ml-0.5">
-          ⌘K
-        </kbd>
+        <Search size={20} />
       </button>
 
       {/* Portal — renders at document.body, outside any transform context */}

@@ -29,8 +29,8 @@ export default function TagFilter({
   const hiddenCount = allTags.length - initialVisibleCount;
 
   return (
-    <div className="flex flex-wrap gap-2 justify-center mb-10">
-      <Link href={localePath(locale, "/blog")} className={`tag-pill${!currentTag ? " active" : ""}`}>
+    <div className="mb-8 flex flex-wrap gap-2">
+      <Link href={localePath(locale, "/blog")} className={`tag${!currentTag ? " active" : ""}`}>
         {text.all}
       </Link>
 
@@ -38,7 +38,7 @@ export default function TagFilter({
         <Link
           key={t}
           href={localePath(locale, `/blog?tag=${encodeURIComponent(t)}`)}
-          className={`tag-pill${currentTag === t ? " active" : ""}`}
+          className={`tag${currentTag === t ? " active" : ""}`}
         >
           {t}
         </Link>
@@ -46,8 +46,9 @@ export default function TagFilter({
 
       {!showAll && hiddenCount > 0 && (
         <button
+          type="button"
           onClick={() => setShowAll(true)}
-          className="tag-pill"
+          className="tag"
         >
           +{hiddenCount} {text.more}
         </button>
@@ -55,8 +56,9 @@ export default function TagFilter({
 
       {showAll && hiddenCount > 0 && (
         <button
+          type="button"
           onClick={() => setShowAll(false)}
-          className="tag-pill"
+          className="tag"
         >
           {text.less}
         </button>

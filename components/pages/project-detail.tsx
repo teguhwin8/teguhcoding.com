@@ -2,9 +2,30 @@ import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { getProjects } from "@/lib/cms";
 import { localePath, type Locale } from "@/lib/i18n";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { PageHeader } from "@/components/page-header";
+import { SectionHeading } from "@/components/section-heading";
+
+const TEXT = {
+  id: {
+    notFound: "Proyek tidak ditemukan",
+    back: "Semua proyek",
+    details: "Tentang proyek",
+    features: "Fitur utama",
+    visit: "Lihat situsnya",
+    imageAlt: "Tampilan",
+  },
+  en: {
+    notFound: "Project not found",
+    back: "All projects",
+    details: "About the project",
+    features: "Key features",
+    visit: "Visit the site",
+    imageAlt: "Screenshot of",
+  },
+};
 
 interface ProjectDetailProps {
   locale: Locale;
@@ -37,133 +58,80 @@ export async function projectMetadata({ locale, slug }: ProjectDetailProps): Pro
 export async function ProjectDetailPage({ locale, slug }: ProjectDetailProps) {
   const project = (await getProjects(locale)).find((p) => p.slug === slug);
 
+  const text = TEXT[locale];
+  const back = (
+    <Link href={localePath(locale, "/projects")} className="link-action mb-8">
+      <ArrowLeft size={16} aria-hidden="true" />
+      {text.back}
+    </Link>
+  );
+
   if (!project) {
     return (
-      <div className="min-h-screen pt-24 pb-20 px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <h1 className="text-4xl font-semibold text-[var(--text)] mb-8">
-            Project Not Found
-          </h1>
-          <Link href={localePath(locale, "/projects")} className="btn-secondary">
-            <ArrowLeft size={15} />
-            Back to Projects
-          </Link>
-        </div>
+      <div className="page page-top min-h-[60vh]">
+        {back}
+        <PageHeader title={text.notFound} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-20 px-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Back */}
-        <Link
-          href={localePath(locale, "/projects")}
-          className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors mb-8"
-        >
-          <ArrowLeft size={15} />
-          Back to Projects
-        </Link>
-
-        {/* Hero image */}
-        <div className="relative aspect-[21/9] w-full rounded-xl overflow-hidden border border-[var(--border)] mb-10">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover"
-            priority
-          />
+    <div className="page page-top">
+      {back}
+      <PageHeader title={project.title}>
+        <p>{project.description}</p>
+        <div className="flex flex-wrap gap-2">
+          {project.technologies.map((tech) => (
+            <span key={tech} className="tag">
+              {tech}
+            </span>
+          ))}
         </div>
+        {project.demo && (
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary !mt-6"
+          >
+            {text.visit}
+            <ExternalLink size={18} aria-hidden="true" />
+          </a>
+        )}
+      </PageHeader>
 
-        {/* Main grid */}
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_280px] gap-10">
-          {/* Left */}
-          <div>
-            <h1 className="text-3xl font-semibold text-[var(--text)] tracking-tight mb-3">
-              {project.title}
-            </h1>
-            <p className="text-[var(--text-muted)] leading-relaxed mb-6">
-              {project.description}
-            </p>
+      <div className="relative mb-14 aspect-[16/10] w-full overflow-hidden rounded-lg border border-line md:mb-20">
+        <Image
+          src={project.image}
+          alt={`${text.imageAlt} ${project.title}`}
+          fill
+          sizes="(min-width: 1200px) 1152px, 100vw"
+          className="object-cover object-top"
+          priority
+        />
+      </div>
 
-            {/* Tech stack */}
-            <div className="flex flex-wrap gap-2 mb-8">
-              {project.technologies.map((tech) => (
-                <span key={tech} className="tag-pill">
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            {/* Long description */}
-            <div className="clean-card p-6 mb-6">
-              <h2 className="text-sm font-semibold text-[var(--text)] uppercase tracking-widest mb-4">
-                Project Details
-              </h2>
-              <div className="space-y-3">
-                {project.longDescription.split("\n").map((paragraph, index) => (
-                  <p
-                    key={index}
-                    className="text-sm text-[var(--text-muted)] leading-relaxed"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Features */}
-            <div className="clean-card p-6">
-              <h2 className="text-sm font-semibold text-[var(--text)] uppercase tracking-widest mb-4">
-                Key Features
-              </h2>
-              <ul className="space-y-2.5">
-                {project.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-3 text-sm text-[var(--text-muted)]"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--text)] mt-1.5 shrink-0" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <div className="grid gap-14 md:grid-cols-2 md:gap-12">
+        <section>
+          <SectionHeading title={text.details} />
+          <div className="max-w-text space-y-3 text-ink-muted">
+            {project.longDescription.split("\n").map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
           </div>
+        </section>
 
-          {/* Right sidebar */}
-          <div className="space-y-5">
-            {project.demo && (
-              <a
-                href={project.demo}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary w-full justify-center"
-              >
-                <ExternalLink size={15} />
-                Live Demo
-              </a>
-            )}
-
-            <div className="clean-card p-5">
-              <h3 className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-4">
-                Technologies
-              </h3>
-              <ul className="space-y-2">
-                {project.technologies.map((tech) => (
-                  <li
-                    key={tech}
-                    className="flex items-center gap-2 text-sm text-[var(--text-muted)]"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-strong)] shrink-0" />
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <section>
+          <SectionHeading title={text.features} />
+          <ul className="border-t border-line">
+            {project.features.map((feature) => (
+              <li key={feature} className="flex items-start gap-3 border-b border-line py-3 text-ink-muted">
+                <Check size={18} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
 
 export default function ContactForm() {
@@ -60,13 +59,13 @@ export default function ContactForm() {
     <div className="min-h-screen pt-24 pb-20 px-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-12">
-          <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
+          <p className="t-label mb-2 text-ink-subtle">
             Kontak
           </p>
-          <h1 className="text-4xl font-semibold text-[var(--text)] tracking-tight mb-4">
+          <h1 className="t-h1 mb-4">
             Hubungi saya
           </h1>
-          <p className="text-[var(--text-muted)] max-w-lg">
+          <p className="text-ink-muted max-w-lg">
             Butuh website, aplikasi, atau bantuan soal server dan keamanan
             website? Isi form ini atau langsung chat WhatsApp, nanti saya balas.
           </p>
@@ -75,7 +74,7 @@ export default function ContactForm() {
         <div className="grid md:grid-cols-[2fr_3fr] gap-12">
           {/* Info */}
           <div>
-            <h2 className="text-base font-semibold text-[var(--text)] mb-6">
+            <h2 className="t-h3 mb-6">
               Kontak langsung
             </h2>
             <address className="not-italic space-y-4">
@@ -86,21 +85,21 @@ export default function ContactForm() {
               ].map(({ icon: Icon, text, href }) => {
                 const content = (
                   <>
-                    <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-[var(--surface)] border border-[var(--border)]">
-                      <Icon size={14} className="text-[var(--text)]" />
+                    <div className="w-8 h-8 flex items-center justify-center rounded-md bg-surface border border-line">
+                      <Icon size={14} className="text-ink" />
                     </div>
                     {text}
                   </>
                 );
                 const className =
-                  "flex items-center gap-3 text-sm text-[var(--text-muted)]";
+                  "flex items-center gap-3 text-sm text-ink-muted";
                 return href ? (
                   <a
                     key={text}
                     href={href}
                     target={href.startsWith("http") ? "_blank" : undefined}
                     rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className={`${className} hover:text-[var(--text)] transition-colors`}
+                    className={`${className} hover:text-ink transition-colors`}
                   >
                     {content}
                   </a>
@@ -112,11 +111,11 @@ export default function ContactForm() {
               })}
             </address>
 
-            <div className="mt-10 p-5 clean-card">
-              <p className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-3">
+            <div className="mt-10 p-5 card">
+              <p className="t-label mb-3">
                 Waktu balas
               </p>
-              <p className="text-sm text-[var(--text-muted)]">
+              <p className="text-sm text-ink-muted">
                 Biasanya di hari yang sama, paling lambat 1×24 jam di hari kerja.
                 Kalau mendesak, lebih cepat lewat WhatsApp.
               </p>
@@ -144,7 +143,7 @@ export default function ContactForm() {
                 <div>
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                    className="t-label mb-2 block"
                   >
                     Nama
                   </label>
@@ -163,7 +162,7 @@ export default function ContactForm() {
                 <div>
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                    className="t-label mb-2 block"
                   >
                     Email
                   </label>
@@ -184,7 +183,7 @@ export default function ContactForm() {
               <div>
                 <label
                   htmlFor="contact-subject"
-                  className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                  className="t-label mb-2 block"
                 >
                   Perihal
                 </label>
@@ -204,7 +203,7 @@ export default function ContactForm() {
               <div>
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                  className="t-label mb-2 block"
                 >
                   Pesan
                 </label>
@@ -221,22 +220,21 @@ export default function ContactForm() {
                 />
               </div>
 
-              <motion.button
+              <button
                 type="submit"
                 className="btn-primary"
-                whileTap={{ scale: 0.98 }}
                 disabled={isSubmitting}
               >
                 <Send size={15} />
                 {isSubmitting ? "Mengirim..." : "Kirim Pesan"}
-              </motion.button>
+              </button>
 
               {feedback && (
                 <p
-                  className={`text-sm px-4 py-3 rounded-lg border ${
+                  className={`t-small rounded-md px-4 py-3 ${
                     feedback.type === "success"
-                      ? "bg-green-50 border-green-200 text-green-700"
-                      : "bg-red-50 border-red-200 text-red-700"
+                      ? "bg-success-tint text-success"
+                      : "bg-danger-tint text-danger"
                   }`}
                 >
                   {feedback.message}

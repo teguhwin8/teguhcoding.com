@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Calendar, ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
@@ -8,6 +7,8 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import { getAllPosts, getPostLocales, type BlogPost } from "@/lib/cms";
 import { LANGUAGE_TAG, formatDate, localePath, type Locale } from "@/lib/i18n";
 import ArticleCard from "@/components/article-card";
+import { CoverImage } from "@/components/cover-image";
+import { SectionHeading } from "@/components/section-heading";
 import TableOfContents from "@/components/table-of-contents";
 import { JsonLd } from "@/components/json-ld";
 import AiAutomationCta from "@/components/ai-automation-cta";
@@ -24,29 +25,29 @@ import {
 
 const TEXT = {
   id: {
-    back: "Kembali ke Feed",
+    back: "Semua artikel",
     updated: "Diperbarui",
     readingTime: "menit baca",
     source: "Sumber utama:",
     curated: "Ditulis ulang dan dikurasi oleh Teguh Widodo.",
-    watch: "Tonton Video Sumber",
-    read: "Baca Artikel Selengkapnya",
+    watch: "Tonton video sumber",
+    read: "Baca artikel sumber",
     watchNote: "Anda akan diarahkan ke video asli di YouTube.",
     readNote: "Anda akan diarahkan ke sumber asli artikel ini.",
-    related: "Artikel Terkait",
+    related: "Artikel terkait",
     otherLanguage: "Read in English",
   },
   en: {
-    back: "Back to Feed",
+    back: "All articles",
     updated: "Updated",
     readingTime: "min read",
     source: "Main source:",
     curated: "Rewritten and curated by Teguh Widodo.",
-    watch: "Watch the Source Video",
-    read: "Read the Full Article",
+    watch: "Watch the source video",
+    read: "Read the source article",
     watchNote: "You will be taken to the original video on YouTube.",
     readNote: "You will be taken to the original source of this article.",
-    related: "Related Articles",
+    related: "Related articles",
     otherLanguage: "Baca dalam Bahasa Indonesia",
   },
 };
@@ -148,12 +149,12 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
   );
 
   return (
-    <div className="min-h-screen pt-24 pb-20 px-6">
+    <div className="page page-top">
       <div
         className={
           hasToc
-            ? "max-w-3xl mx-auto xl:max-w-none xl:grid xl:grid-cols-[minmax(0,48rem)_15rem] xl:justify-center xl:gap-12"
-            : "max-w-3xl mx-auto"
+            ? "mx-auto max-w-text xl:mx-0 xl:grid xl:max-w-none xl:grid-cols-[minmax(0,var(--text-width))_16rem] xl:justify-between xl:gap-12"
+            : "mx-auto max-w-text"
         }
       >
         <div className="min-w-0">
@@ -161,37 +162,23 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
           {!otherLocale && <UntranslatedPage path="/blog" />}
           <Link
             href={localePath(locale, "/blog")}
-            className="inline-flex items-center gap-2 text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors mb-8"
+            className="link-action mb-8"
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={16} aria-hidden="true" />
             {text.back}
           </Link>
 
           <article>
             <JsonLd data={articleJsonLd} />
-            {/* Cover image */}
-            {post.cover_image && (
-              <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden border border-[var(--border)] mb-8">
-                <Image
-                  src={post.cover_image}
-                  alt={post.title}
-                  fill
-                  sizes="(min-width: 768px) 768px, 100vw"
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            )}
-
             {/* Header */}
             <header className="mb-8">
               {post.tags && post.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-5">
+                <div className="flex flex-wrap gap-2 mb-4">
                   {post.tags.map((tag, i) => (
                     <Link
                       key={i}
                       href={localePath(locale, `/blog?tag=${encodeURIComponent(tag)}`)}
-                      className="tag-pill"
+                      className="tag"
                     >
                       {tag}
                     </Link>
@@ -199,13 +186,13 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
                 </div>
               )}
 
-              <h1 className="text-3xl md:text-4xl font-semibold text-[var(--text)] tracking-tight leading-tight mb-5">
+              <h1 className="t-h1 mb-4">
                 {post.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--text-muted)]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 t-small text-ink-muted">
                 <span className="flex items-center gap-1.5">
-                  <Calendar size={14} />
+                  <Calendar size={16} aria-hidden="true" />
                   <time dateTime={post.date}>{dateStr}</time>
                 </span>
                 {updatedStr && updatedStr !== dateStr && (
@@ -221,20 +208,20 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
                     href={localePath(otherLocale, postPath)}
                     hrefLang={otherLocale}
                     lang={otherLocale}
-                    className="underline underline-offset-2 hover:text-[var(--text)]"
+                    className="link-inline"
                   >
                     {text.otherLanguage}
                   </Link>
                 )}
               </div>
               {sourceDomain && (
-                <p className="mt-3 text-sm text-[var(--text-muted)]">
+                <p className="t-small mt-2 text-ink-muted">
                   {text.source}{" "}
                   <a
                     href={finalSourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline underline-offset-2 hover:text-[var(--text)]"
+                    className="link-inline"
                   >
                     {sourceDomain}
                   </a>
@@ -243,8 +230,20 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
               )}
             </header>
 
+            {/* Cover image */}
+            <div className="mb-10 overflow-hidden rounded-lg">
+              <CoverImage
+                src={post.cover_image}
+                alt={post.title}
+                title={post.title}
+                tags={post.tags}
+                sizes="(min-width: 768px) 720px, 100vw"
+                priority
+              />
+            </div>
+
             {/* Content */}
-            <div className="prose prose-gray max-w-none mb-10">
+            <div className="prose mb-12 max-w-none">
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeSlug, rehypeAutolinkHeadings]}
@@ -258,17 +257,17 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
 
             {/* CTA */}
             {sourceDomain && (
-              <div className="pt-8 border-t border-[var(--border)] text-center">
+              <div className="border-t border-line pt-8">
                 <a
                   href={finalSourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary inline-flex"
+                  className="btn-primary"
                 >
                   {isVideo ? text.watch : text.read}
-                  <ExternalLink size={15} />
+                  <ExternalLink size={18} aria-hidden="true" />
                 </a>
-                <p className="mt-3 text-xs text-[var(--text-subtle)]">
+                <p className="t-meta mt-3 text-ink-subtle">
                   {isVideo ? text.watchNote : text.readNote}
                 </p>
               </div>
@@ -282,16 +281,14 @@ export default async function BlogArticle({ locale, post }: { locale: Locale; po
 
       {/* Related posts */}
       {relatedPosts.length > 0 && (
-        <div className="max-w-6xl mx-auto px-6 mt-16 pt-16 border-t border-[var(--border)]">
-          <h2 className="text-xl font-semibold text-[var(--text)] mb-8">
-            {text.related}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <section className="mt-14 border-t border-line pt-14 md:mt-24 md:pt-24">
+          <SectionHeading title={text.related} />
+          <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
             {relatedPosts.map((relatedPost) => (
               <ArticleCard key={relatedPost.slug} locale={locale} post={relatedPost} />
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

@@ -34,40 +34,23 @@ export function UntranslatedPage({ path }: { path: string }) {
   return null;
 }
 
-/** Links to the current page in each language. */
+/** Link to the current page in the other language. */
 export function LocaleSwitcher({ locale: current }: { locale: Locale }) {
   const { path } = splitLocalePath(usePathname());
   const [fallback] = useContext(FallbackContext);
+  const other = LOCALES.find((locale) => locale !== current) ?? current;
 
   return (
-    <div
-      role="group"
-      aria-label={current === "id" ? "Pilih bahasa" : "Choose language"}
-      className="flex items-center rounded-full border border-[var(--border)] p-0.5 text-[11px] font-medium"
+    <Link
+      href={localePath(other, fallback ?? path)}
+      hrefLang={other}
+      lang={other}
+      prefetch={false}
+      aria-label={LABELS[other]}
+      title={LABELS[other]}
+      className="btn-icon t-label"
     >
-      {LOCALES.map((locale) =>
-        locale === current ? (
-          <span
-            key={locale}
-            aria-current="true"
-            className="rounded-full bg-[var(--text)] px-2 py-1 uppercase leading-none text-white"
-          >
-            {locale}
-          </span>
-        ) : (
-          <Link
-            key={locale}
-            href={localePath(locale, fallback ?? path)}
-            hrefLang={locale}
-            prefetch={false}
-            aria-label={LABELS[locale]}
-            title={LABELS[locale]}
-            className="rounded-full px-2 py-1 uppercase leading-none text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
-          >
-            {locale}
-          </Link>
-        ),
-      )}
-    </div>
+      {other.toUpperCase()}
+    </Link>
   );
 }

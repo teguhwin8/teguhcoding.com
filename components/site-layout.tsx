@@ -1,6 +1,6 @@
 import "@/app/(frontend)/globals.css";
 import type { Metadata } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { Navigation } from "@/components/navigation";
 import { Footer } from "@/components/footer";
 import ChatWidget from "@/components/chat-widget";
@@ -9,17 +9,9 @@ import { OG_LOCALE, localePath, type Locale, type Localized } from "@/lib/i18n";
 import { Agentation } from "agentation";
 import { Analytics } from "@vercel/analytics/react";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  variable: "--font-instrument",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -105,11 +97,11 @@ export const siteMetadata = (locale: Locale): Metadata => ({
 /** The whole document around a public page. Each language has its own root layout using this. */
 export function SiteLayout({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
-    <html lang={locale} className={`${inter.variable} ${instrumentSerif.variable}`}>
-      <body className={inter.className} suppressHydrationWarning>
+    <html lang={locale} className={jakarta.variable}>
+      <body className="font-sans" suppressHydrationWarning>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:border focus:border-black focus:rounded-lg"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-page focus:text-ink"
         >
           {TEXT[locale].skip}
         </a>
