@@ -6,14 +6,6 @@ const nextConfig: NextConfig = {
     // Keep the admin dashboard out of search indexes without listing it in robots.txt.
     return [
       {
-        source: "/bahlil/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-      },
-      {
-        source: "/bahlil",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-      },
-      {
         source: "/:base(admin|cms-api|preview)/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

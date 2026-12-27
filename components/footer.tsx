@@ -1,16 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { LuGithub, LuLinkedin, LuTwitter } from "react-icons/lu";
 import { Logo } from "./logo";
 
 export function Footer() {
-  const pathname = usePathname();
-  if (pathname.startsWith("/bahlil")) {
-    return null;
-  }
-
   return (
     <footer className="border-t border-[var(--border)] bg-white">
       <div className="max-w-6xl mx-auto px-6 py-12">

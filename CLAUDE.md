@@ -110,7 +110,6 @@ teguhcoding.com/
 - **Publish**: lewat dashboard, atau `/api/publish-post` untuk otomasi
 - **Delete**: API endpoint untuk delete posts
 - **Authentication**: Bearer token authentication untuk protected endpoints
-- **Admin lama nonaktif**: `/bahlil`, `/bahlil/login`, dan `/api/auth` dibalas 404 oleh `proxy.ts`. Penggantinya `/admin`
 
 ### 4. Contact System
 - **Resend Integration**: Email handling via Resend API
@@ -239,11 +238,8 @@ Chatbot "Asisten Teguh" (OpenAI Responses API, streaming teks biasa).
 **Catatan**:
 - Pengetahuan bot (profil dan aturan) ada di `lib/chatbot/knowledge.ts`. Harga, ketentuan, dan project diambil dari dashboard ("Layanan & Harga" dan "Project").
 - Fungsi `kirim_ke_teguh` menyimpan calon klien ke dashboard dan meneruskannya ke Telegram (`lib/telegram.ts`) setelah pengunjung setuju.
-- UI: `components/chat-widget.tsx`, dipasang di `app/layout.tsx` (disembunyikan di `/bahlil`).
+- UI: `components/chat-widget.tsx`, dipasang di `app/layout.tsx` (disembunyikan di `/contact`).
 - Env: `OPENAI_CHAT_API_KEY` (key khusus chatbot dengan budget limit), `OPENAI_CHAT_MODEL` (default `gpt-6-luna`), `TELEGRAM_LEADS_BOT_TOKEN`, `TELEGRAM_LEADS_CHAT_ID`.
-
-### GET `/api/articles`
-Fetch articles dari WordPress API (optional integration).
 
 ### POST `/api/generate-youtube`
 Generate YouTube-related content menggunakan AI.
@@ -375,7 +371,7 @@ Menambah file di `content/blog/` tidak lagi menerbitkan artikel.
 
 ### API Security
 - **Authentication**: Bearer token
-- **Protected Routes**: `/api/generate-*`, `/api/publish-*`, `/api/delete-*`, `/api/articles`
+- **Protected Routes**: `/api/generate-*`, `/api/publish-*`, `/api/delete-*`
 - **Public Routes**: `/api/contact`, `/api/search`
 - **Token Check**: `process.env.API_SECRET_TOKEN`
 - **Cookie auth**: sudah dihapus karena nilainya tetap dan bisa dipalsukan. Jangan dipakai lagi

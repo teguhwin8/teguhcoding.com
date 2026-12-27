@@ -8,7 +8,6 @@ export default defineConfig([
   {
     // Written before eslint-config-next 16.5 added these rules. New files are still checked.
     files: [
-      "app/(frontend)/bahlil/page.tsx",
       "components/chat-widget.tsx",
       "components/contact-chat.tsx",
       "components/contact-form.tsx",
