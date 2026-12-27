@@ -71,27 +71,16 @@ function HeadingList({
           <li key={id}>
             <button
               onClick={() => onSelect(id)}
-              className={`
-                group relative text-left w-full rounded-lg
-                transition-colors duration-200 ease-out
-                ${isH2 ? 'py-2 px-3' : 'py-1.5 px-3 ml-3'}
-                ${isActive ? 'bg-[var(--surface)]' : 'hover:bg-[var(--surface)]'}
-              `}
+              aria-current={isActive ? "true" : undefined}
+              className={`w-full rounded-sm px-3 py-2 text-left transition-colors ${
+                isH2 ? "t-label" : "t-meta pl-6"
+              } ${
+                isActive
+                  ? "bg-brand-tint text-brand"
+                  : "font-medium text-ink-muted hover:bg-surface hover:text-ink"
+              }`}
             >
-              {/* Active Indicator - Left Border */}
-              {isActive && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-3/5 rounded-r-full bg-[var(--accent)]" />
-              )}
-
-              <span
-                className={`
-                  block leading-snug transition-colors duration-200
-                  ${isH2 ? 'text-[13px] font-semibold' : 'text-xs font-medium'}
-                  ${isH2 || isActive ? 'text-[var(--text)]' : 'text-[var(--text-muted)]'}
-                `}
-              >
-                {text}
-              </span>
+              {text}
             </button>
           </li>
         );
@@ -101,7 +90,7 @@ function HeadingList({
 }
 
 export default function TableOfContents({ locale, content }: TableOfContentsProps) {
-  const title = locale === "id" ? "Daftar Isi" : "Contents";
+  const title = locale === "id" ? "Daftar isi" : "Contents";
   const headings = useMemo(() => extractHeadings(content), [content]);
   const [activeId, setActiveId] = useState<string>("");
   const [isOpen, setIsOpen] = useState(false);
@@ -135,76 +124,52 @@ export default function TableOfContents({ locale, content }: TableOfContentsProp
   const handleClick = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
+      element.scrollIntoView({ block: "start" });
       setIsOpen(false);
     }
   };
 
+  const toggleLabel = locale === "id" ? "Buka daftar isi" : "Open contents";
+  const closeLabel = locale === "id" ? "Tutup daftar isi" : "Close contents";
+
   return (
     <>
       {/* Desktop: sticky sidebar next to the article */}
-      <aside className="hidden xl:block sticky top-24 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
-        <div className="flex items-center gap-2 px-3 mb-3">
-          <List size={15} className="text-[var(--text-muted)]" strokeWidth={2.5} />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            {title}
-          </h3>
-        </div>
-        <nav>
+      <aside className="sticky top-24 hidden max-h-[calc(100vh-8rem)] self-start overflow-y-auto xl:block">
+        <p className="t-label mb-2 px-3">{title}</p>
+        <nav aria-label={title}>
           <HeadingList headings={headings} activeId={activeId} onSelect={handleClick} />
         </nav>
       </aside>
 
       {/* Mobile & tablet: floating button + bottom sheet */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="xl:hidden fixed bottom-24 right-6 z-50 bg-[var(--accent)] text-white p-4 rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all duration-200"
-        aria-label="Toggle table of contents"
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="fixed bottom-20 right-5 z-40 grid h-12 w-12 place-items-center rounded-md border border-control bg-page text-ink shadow-float xl:hidden"
+        aria-label={toggleLabel}
+        aria-expanded={isOpen}
       >
-        <List size={22} strokeWidth={2.5} />
+        <List size={20} />
       </button>
 
       {isOpen && (
-        <div
-          className="xl:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300"
-          onClick={() => setIsOpen(false)}
-        />
+        <div className="fixed inset-0 z-[60] bg-navy/40 xl:hidden" onClick={() => setIsOpen(false)} />
       )}
 
       <div
-        className={`
-          xl:hidden fixed bottom-0 left-0 right-0 z-50
-          max-h-[75vh] overflow-y-auto
-          bg-[var(--bg-card)] border border-[var(--border)]
-          rounded-t-3xl shadow-2xl
-          transition-all duration-300 ease-out
-          ${isOpen ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'}
-        `}
+        inert={!isOpen}
+        className={`fixed inset-x-0 bottom-0 z-[60] max-h-[75vh] overflow-y-auto rounded-t-lg bg-page shadow-float transition-transform duration-200 ease-out xl:hidden ${
+          isOpen ? "translate-y-0" : "invisible translate-y-full"
+        }`}
       >
-        {/* Drag Handle */}
-        <div className="flex justify-center pt-3 pb-2">
-          <div className="w-12 h-1.5 bg-[var(--border)] rounded-full" />
-        </div>
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-2 pb-3 border-b border-[var(--border)]">
-          <div className="flex items-center gap-2.5">
-            <List size={20} className="text-[var(--accent)]" strokeWidth={2.5} />
-            <h3 className="text-base font-bold tracking-tight text-[var(--text)]">
-              {title}
-            </h3>
-          </div>
-
-          <button
-            onClick={() => setIsOpen(false)}
-            className="p-2 -mr-2 hover:bg-[var(--surface)] rounded-lg transition-colors"
-            aria-label="Close table of contents"
-          >
-            <X size={20} className="text-[var(--text-muted)]" />
+        <div className="sticky top-0 flex items-center justify-between border-b border-line bg-page py-2 pl-6 pr-3">
+          <p className="t-h3">{title}</p>
+          <button type="button" onClick={() => setIsOpen(false)} className="btn-icon" aria-label={closeLabel}>
+            <X size={20} />
           </button>
         </div>
-
-        <nav className="px-4 py-5">
+        <nav aria-label={title} className="px-3 py-4">
           <HeadingList headings={headings} activeId={activeId} onSelect={handleClick} />
         </nav>
       </div>

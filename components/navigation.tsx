@@ -1,132 +1,144 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { SearchBar } from "./search-bar";
 import { Logo } from "./logo";
 import { LocaleSwitcher } from "./locale-switcher";
-import { useState } from "react";
 import { localePath, type Locale } from "@/lib/i18n";
 
 const TEXT = {
-  id: { services: "Layanan", consult: "Konsultasi", consultFree: "Konsultasi gratis" },
-  en: { services: "Services", consult: "Consult", consultFree: "Free consultation" },
+  id: {
+    nav: "Menu utama",
+    open: "Buka menu",
+    close: "Tutup menu",
+    consult: "Konsultasi",
+    consultFree: "Konsultasi gratis",
+    items: {
+      about: "Tentang",
+      services: "Layanan",
+      experience: "Pengalaman",
+      projects: "Proyek",
+      education: "Pendidikan",
+      blog: "Blog",
+      contact: "Kontak",
+    },
+  },
+  en: {
+    nav: "Main menu",
+    open: "Open menu",
+    close: "Close menu",
+    consult: "Consult",
+    consultFree: "Free consultation",
+    items: {
+      about: "About",
+      services: "Services",
+      experience: "Experience",
+      projects: "Projects",
+      education: "Education",
+      blog: "Blog",
+      contact: "Contact",
+    },
+  },
 };
 
 export function Navigation({ locale }: { locale: Locale }) {
   const text = TEXT[locale];
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = () => setIsMenuOpen(false);
 
   const navItems = [
-    { href: "/about", label: "About" },
-    { href: "/jasa-pembuatan-website", label: text.services },
-    { href: "/experience", label: "Experience" },
-    { href: "/projects", label: "Projects" },
-    { href: "/education", label: "Education" },
-    { href: "/blog", label: "Blog" },
-    { href: "/contact", label: "Contact" },
+    { href: "/about", label: text.items.about },
+    { href: "/jasa-pembuatan-website", label: text.items.services },
+    { href: "/experience", label: text.items.experience },
+    { href: "/projects", label: text.items.projects },
+    { href: "/education", label: text.items.education },
+    { href: "/blog", label: text.items.blog },
+    { href: "/contact", label: text.items.contact },
   ].map((item) => ({ ...item, href: localePath(locale, item.href) }));
   const contactPath = localePath(locale, "/contact");
 
-  const isActive = (href: string) => pathname === href;
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <motion.nav
-      className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-[var(--border)]"
-      initial={{ y: -60, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
+    <nav
+      aria-label={text.nav}
+      className="fixed inset-x-0 top-0 z-50 border-b border-line bg-page"
     >
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex items-center justify-between h-14">
-          {/* Wordmark */}
-          <Logo locale={locale} onClick={() => setIsMenuOpen(false)} />
+      <div className="page flex h-[var(--nav-height)] items-center justify-between gap-5">
+        <Logo locale={locale} onClick={closeMenu} />
 
-          {/* Desktop nav */}
-          <div className="hidden lg:flex items-center gap-6">
-            {navItems.map((item) => (
+        <ul className="hidden items-center gap-5 lg:flex xl:gap-6">
+          {navItems.map((item) => (
+            <li key={item.href}>
               <Link
-                key={item.href}
                 href={item.href}
-                className={`text-sm transition-colors duration-150 ${
-                  isActive(item.href)
-                    ? "text-[var(--text)] font-medium"
-                    : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`t-small block py-3 transition-colors ${
+                  isActive(item.href) ? "font-semibold text-brand" : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {item.label}
               </Link>
-            ))}
-          </div>
+            </li>
+          ))}
+        </ul>
 
-          {/* Right */}
-          <div className="hidden lg:flex items-center gap-3">
-            <SearchBar locale={locale} />
+        <div className="-mr-3 flex items-center lg:mr-0 lg:gap-1">
+          <SearchBar locale={locale} />
+          <div className="hidden items-center gap-2 lg:flex">
             <LocaleSwitcher locale={locale} />
-            <Link
-              href={contactPath}
-              className="bg-[var(--text)] text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
-            >
+            <Link href={contactPath} className="btn-primary">
               {text.consult}
             </Link>
           </div>
-
-          {/* Mobile */}
-          <div className="lg:hidden flex items-center gap-2">
-            <SearchBar locale={locale} />
-            <LocaleSwitcher locale={locale} />
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
-              aria-label="Toggle menu"
-            >
-              {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="btn-icon lg:hidden"
+            aria-label={isMenuOpen ? text.close : text.open}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+          >
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            className="lg:hidden bg-white border-t border-[var(--border)]"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="max-w-6xl mx-auto px-6 py-3 space-y-1">
-              {navItems.map((item) => (
+      {isMenuOpen && (
+        <div
+          id="mobile-menu"
+          className="page max-h-[calc(100dvh-var(--nav-height))] overflow-y-auto border-t border-line bg-page py-4 shadow-float lg:hidden"
+        >
+          <ul>
+            {navItems.map((item) => (
+              <li key={item.href}>
                 <Link
-                  key={item.href}
                   href={item.href}
-                  className={`block px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                  onClick={closeMenu}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className={`-mx-3 block rounded-md px-3 py-2.5 transition-colors ${
                     isActive(item.href)
-                      ? "bg-[var(--surface)] text-[var(--text)] font-medium"
-                      : "text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
+                      ? "bg-brand-tint font-semibold text-brand"
+                      : "text-ink-muted hover:bg-surface hover:text-ink"
                   }`}
-                  onClick={() => setIsMenuOpen(false)}
                 >
                   {item.label}
                 </Link>
-              ))}
-              <div className="pt-2 pb-1">
-                <Link
-                  href={contactPath}
-                  className="block w-full text-center bg-[var(--text)] text-white text-xs font-semibold px-4 py-2.5 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {text.consultFree}
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex items-center gap-3 border-t border-line pt-4">
+            <Link href={contactPath} onClick={closeMenu} className="btn-primary flex-1">
+              {text.consultFree}
+            </Link>
+            <LocaleSwitcher locale={locale} />
+          </div>
+        </div>
+      )}
+    </nav>
   );
 }

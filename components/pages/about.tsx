@@ -2,7 +2,10 @@ import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { HistoryItem } from "@/components/history-item";
 import { JsonLd } from "@/components/json-ld";
+import { PageHeader } from "@/components/page-header";
+import { SectionHeading } from "@/components/section-heading";
 import { getExperiences } from "@/lib/experience";
 import { LANGUAGE_TAG, localePath, type Locale, type Localized } from "@/lib/i18n";
 import { CONTACT, ORGANIZATION, PERSON, absoluteUrl, pageMetadata } from "@/lib/seo";
@@ -16,12 +19,12 @@ const TEXT = {
       "Teguh Widodo adalah Senior Software Engineer dan fullstack developer dari Yogyakarta yang berpengalaman sejak 2018, pendiri PT Kreasi Web Nusantara.",
     about: "Tentang",
     photoAlt: "Foto Teguh Widodo",
-    work: "Yang Saya Kerjakan",
-    experience: "Pengalaman Kerja",
+    work: "Yang saya kerjakan",
+    experience: "Pengalaman kerja",
     experienceLink: "Detail pengalaman",
-    educationLink: "Pendidikan & sertifikasi",
+    educationLink: "Pendidikan dan sertifikasi",
     skills: "Keahlian",
-    profiles: "Profil & Kontak",
+    profiles: "Profil dan kontak",
     security: "Server & keamanan website",
   },
   en: {
@@ -30,12 +33,12 @@ const TEXT = {
       "Teguh Widodo is a Senior Software Engineer and fullstack developer from Yogyakarta, Indonesia, building for the web since 2018 and founder of PT Kreasi Web Nusantara.",
     about: "About",
     photoAlt: "Photo of Teguh Widodo",
-    work: "What I Do",
-    experience: "Work Experience",
+    work: "What I do",
+    experience: "Work experience",
     experienceLink: "Experience in detail",
-    educationLink: "Education & certifications",
+    educationLink: "Education and certifications",
     skills: "Skills",
-    profiles: "Profiles & Contact",
+    profiles: "Profiles and contact",
     security: "Servers & website security",
   },
 } satisfies Localized<Record<string, string>>;
@@ -99,7 +102,7 @@ const jsonLd = (locale: Locale) => ({
 /** Paragraphs with links in them, so they are written out per language. */
 function Intro({ locale }: { locale: Locale }) {
   const company = (
-    <Link href={localePath(locale, "/jasa-pembuatan-website")} className="underline underline-offset-2">
+    <Link href={localePath(locale, "/jasa-pembuatan-website")} className="link-inline">
       PT Kreasi Web Nusantara
     </Link>
   );
@@ -125,7 +128,7 @@ function Intro({ locale }: { locale: Locale }) {
 
 function Work({ locale }: { locale: Locale }) {
   const blog = (
-    <Link href={localePath(locale, "/blog")} className="underline underline-offset-2">
+    <Link href={localePath(locale, "/blog")} className="link-inline">
       blog
     </Link>
   );
@@ -171,71 +174,54 @@ function Work({ locale }: { locale: Locale }) {
 export function AboutPage({ locale }: { locale: Locale }) {
   const text = TEXT[locale];
   return (
-    <div className="min-h-screen pt-24 pb-20 px-6">
+    <div className="page page-top">
       <JsonLd data={jsonLd(locale)} />
-      <div className="max-w-4xl mx-auto">
-        <div className="flex flex-col sm:flex-row gap-8 items-start mb-14">
-          <Image
-            src="/teguh.jpg"
-            alt={text.photoAlt}
-            width={160}
-            height={160}
-            className="rounded-2xl border border-[var(--border)] object-cover"
-            priority
-          />
-          <div>
-            <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
-              {text.about}
-            </p>
-            <h1 className="text-4xl font-semibold text-[var(--text)] tracking-tight mb-4">
-              Teguh Widodo
-            </h1>
-            <p className="text-[var(--text-muted)] leading-relaxed">
-              <Intro locale={locale} />
-            </p>
-          </div>
-        </div>
+      <div className="flex flex-col items-start gap-x-8 sm:flex-row">
+        <Image
+          src="/teguh.jpg"
+          alt={text.photoAlt}
+          width={160}
+          height={160}
+          className="mb-6 h-28 w-28 shrink-0 rounded-lg object-cover sm:h-40 sm:w-40"
+          priority
+        />
+        <PageHeader title="Teguh Widodo">
+          <p>
+            <Intro locale={locale} />
+          </p>
+        </PageHeader>
+      </div>
 
-        <section className="mb-14">
-          <h2 className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6">
-            {text.work}
-          </h2>
-          <div className="space-y-4 text-[var(--text-muted)] leading-relaxed">
+      <div className="space-y-14 md:space-y-20">
+        <section>
+          <SectionHeading title={text.work} />
+          <div className="max-w-text space-y-4 text-ink-muted">
             <Work locale={locale} />
           </div>
         </section>
 
-        <section className="mb-14">
-          <h2 className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6">
-            {text.experience}
-          </h2>
-          <ul className="space-y-3">
+        <section>
+          <SectionHeading title={text.experience} />
+          <div className="border-b border-line">
             {getExperiences(locale).map((e) => (
-              <li key={e.id} className="clean-card p-5 flex flex-col sm:flex-row sm:justify-between gap-1">
-                <span className="text-sm font-semibold text-[var(--text)]">
-                  {e.title} · {e.company}
-                </span>
-                <span className="text-xs text-[var(--text-subtle)]">{e.period}</span>
-              </li>
+              <HistoryItem key={e.id} period={e.period} title={e.title} place={e.company} />
             ))}
-          </ul>
-          <div className="flex flex-wrap gap-3 mt-6">
-            <Link href={localePath(locale, "/experience")} className="btn-secondary text-xs py-2 px-4">
-              {text.experienceLink} <ArrowRight size={13} />
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+            <Link href={localePath(locale, "/experience")} className="link-action">
+              {text.experienceLink} <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link href={localePath(locale, "/education")} className="btn-secondary text-xs py-2 px-4">
-              {text.educationLink} <ArrowRight size={13} />
+            <Link href={localePath(locale, "/education")} className="link-action">
+              {text.educationLink} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </section>
 
-        <section className="mb-14">
-          <h2 className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6">
-            {text.skills}
-          </h2>
+        <section>
+          <SectionHeading title={text.skills} />
           <div className="flex flex-wrap gap-2">
             {getSkills(locale).map((s) => (
-              <span key={s} className="tag-pill">
+              <span key={s} className="tag">
                 {s}
               </span>
             ))}
@@ -243,24 +229,17 @@ export function AboutPage({ locale }: { locale: Locale }) {
         </section>
 
         <section>
-          <h2 className="text-xs font-semibold text-[var(--text)] uppercase tracking-widest mb-6">
-            {text.profiles}
-          </h2>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <SectionHeading title={text.profiles} />
+          <ul className="flex flex-wrap gap-x-6 gap-y-3">
             {profiles.map((p) => (
               <li key={p.url}>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noopener noreferrer me"
-                  className="underline underline-offset-2 text-[var(--text-muted)] hover:text-[var(--text)]"
-                >
+                <a href={p.url} target="_blank" rel="noopener noreferrer me" className="link-inline">
                   {p.label}
                 </a>
               </li>
             ))}
             <li>
-              <a href={`mailto:${CONTACT.email}`} className="underline underline-offset-2 text-[var(--text-muted)] hover:text-[var(--text)]">
+              <a href={`mailto:${CONTACT.email}`} className="link-inline">
                 {CONTACT.email}
               </a>
             </li>

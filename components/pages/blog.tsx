@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { getAllPosts } from "@/lib/cms";
 import { localePath, type Locale, type Localized } from "@/lib/i18n";
 import ArticleCard from "@/components/article-card";
+import { PageHeader } from "@/components/page-header";
 import TagFilter from "@/components/tag-filter";
 
 interface BlogPageProps {
@@ -33,7 +34,7 @@ export async function blogMetadata({ locale, searchParams }: BlogPageProps): Pro
 
   const metadata = pageMetadata({
     locale,
-    title: currentTag ? `${text.topic}: ${currentTag} - Blog` : "Developer Feed",
+    title: currentTag ? `${text.topic}: ${currentTag} - Blog` : "Blog",
     description: text.description,
     path: currentTag ? `/blog?tag=${encodeURIComponent(currentTag)}` : "/blog",
     // A tag can have articles in one language only.
@@ -61,46 +62,31 @@ export async function BlogPage({ locale, searchParams }: BlogPageProps) {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-20 px-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="mb-12 text-center">
-          <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
-            Writing
-          </p>
-          <h1 className="text-4xl font-semibold text-[var(--text)] tracking-tight mb-4">
-            Developer Feed
-          </h1>
-          <p className="text-[var(--text-muted)] max-w-xl mx-auto">
-            {text.intro}
-          </p>
+    <div className="page page-top">
+      <PageHeader title={currentTag ? `${text.topic}: ${currentTag}` : "Blog"}>
+        <p>{text.intro}</p>
+      </PageHeader>
+
+      {allTags.length > 0 && (
+        <TagFilter locale={locale} allTags={allTags} currentTag={currentTag} />
+      )}
+
+      {posts.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {posts.map((post, index) => (
+            <ArticleCard key={post.slug} locale={locale} post={post} heading="h2" priority={index < 2} />
+          ))}
         </div>
-
-        {/* Tag Filters */}
-        {allTags.length > 0 && (
-          <TagFilter locale={locale} allTags={allTags} currentTag={currentTag} />
-        )}
-
-        {/* Grid */}
-        {posts.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {posts.map((post, index) => (
-              <ArticleCard key={post.slug} locale={locale} post={post} priority={index < 2} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 clean-card">
-            <p className="text-[var(--text-muted)] text-sm">
-              {text.empty}
-            </p>
-            {locale === "en" && (
-              <Link href={localePath("id", "/blog")} className="btn-secondary mt-6 inline-flex">
-                Read the Indonesian articles
-              </Link>
-            )}
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="space-y-6">
+          <p className="text-ink-muted">{text.empty}</p>
+          {locale === "en" && (
+            <Link href={localePath("id", "/blog")} className="btn-secondary">
+              Read the Indonesian articles
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 }

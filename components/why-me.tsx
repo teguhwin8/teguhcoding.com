@@ -1,15 +1,10 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import type { Services } from "@/lib/cms";
-import { localePath, type Locale } from "@/lib/i18n";
+import { SectionHeading } from "@/components/section-heading";
+import type { Locale } from "@/lib/i18n";
 
 // Semua klaim di sini harus punya padanan di "Layanan & Harga" (dashboard) atau lib/chatbot/knowledge.ts.
 const TEXT = {
   id: {
-    label: "Kenapa saya",
     heading: "Website yang tetap terurus setelah jadi",
-    from: "mulai",
-    pricing: "Rincian harga",
     reasons: [
       {
         title: "Isinya bisa Anda ubah sendiri",
@@ -30,10 +25,7 @@ const TEXT = {
     ],
   },
   en: {
-    label: "Why me",
     heading: "Websites that stay looked after once they are live",
-    from: "from",
-    pricing: "Full pricing",
     reasons: [
       {
         title: "You can edit it yourself",
@@ -55,70 +47,19 @@ const TEXT = {
   },
 };
 
-// "Rp3,5 – 7 juta" -> "Rp3,5 juta"
-function startingPrice(range: string): string {
-  const [low, high] = range.split(" – ");
-  if (!high) return range;
-  const unit = high.split(" ").slice(1).join(" ");
-  return unit ? `${low} ${unit}` : low;
-}
-
-// `prefix` is matched against the Indonesian name of the service.
-const anchors = [
-  { label: { id: "Landing page", en: "Landing page" }, prefix: "Landing page" },
-  { label: { id: "Company profile", en: "Company profile" }, prefix: "Company profile" },
-  { label: { id: "Website sekolah", en: "School website" }, prefix: "Website sekolah" },
-  { label: { id: "Toko online", en: "Online store" }, prefix: "Toko online" },
-];
-
-export function WhyMe({ locale, services }: { locale: Locale; services: Services["groups"] }) {
+export function WhyMe({ locale }: { locale: Locale }) {
   const text = TEXT[locale];
-  const items = services.flatMap((group) => group.items);
-  const priceAnchors = anchors.flatMap(({ label, prefix }) => {
-    const item = items.find((i) => i.key.startsWith(prefix));
-    return item ? [{ label: label[locale], price: startingPrice(item.price) }] : [];
-  });
-
   return (
-    <section className="py-20 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-widest mb-2">
-            {text.label}
-          </p>
-          <h2 className="text-3xl font-semibold text-[var(--text)] tracking-tight">
-            {text.heading}
-          </h2>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+    <section className="section bg-surface">
+      <div className="page">
+        <SectionHeading title={text.heading} />
+        <div className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
           {text.reasons.map((reason) => (
-            <div key={reason.title} className="clean-card p-6">
-              <h3 className="text-base font-semibold text-[var(--text)] mb-2">
-                {reason.title}
-              </h3>
-              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                {reason.text}
-              </p>
+            <div key={reason.title} className="max-w-text">
+              <h3 className="t-h3">{reason.title}</h3>
+              <p className="mt-2 text-ink-muted">{reason.text}</p>
             </div>
           ))}
-        </div>
-
-        <div className="clean-card p-6 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
-            {priceAnchors.map((anchor) => (
-              <div key={anchor.label}>
-                <dt className="text-xs text-[var(--text-muted)]">{anchor.label}</dt>
-                <dd className="text-sm font-semibold text-[var(--text)]">
-                  {text.from} {anchor.price}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <Link href={localePath(locale, "/jasa-pembuatan-website")} className="btn-secondary shrink-0 self-start md:self-auto">
-            {text.pricing}
-            <ArrowRight size={15} />
-          </Link>
         </div>
       </div>
     </section>

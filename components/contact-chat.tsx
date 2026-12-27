@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Clock3, Mail, MapPin, RotateCcw, Send, MessageCircle } from "lucide-react";
+import { Check, Mail, MapPin, MessageCircle, RotateCcw, Send } from "lucide-react";
+import Image from "next/image";
+import { PageHeader } from "@/components/page-header";
 import { BOT_NAME, CONTACT_EMAIL, WHATSAPP_URL } from "@/lib/chatbot/constants";
 import type { Locale } from "@/lib/i18n";
 
@@ -14,7 +16,6 @@ const TEXT = {
       "Halo, saya Asisten Teguh. Ceritakan sedikit apa yang ingin dibuat atau dibenahi, nanti saya bantu petakan kebutuhannya. Anda sedang mencari bantuan soal apa?",
     unavailable: "Chat sedang bermasalah. Anda bisa menghubungi Teguh lewat WhatsApp.",
     error: "Maaf, terjadi kesalahan.",
-    label: "Kontak · Yogyakarta, Indonesia",
     heading: "Mulai dari cerita singkat.",
     intro:
       "Ceritakan apa yang ingin dibuat atau dibenahi. Asisten Teguh akan membantu merangkum kebutuhan awal sebelum diteruskan ke Teguh.",
@@ -26,14 +27,13 @@ const TEXT = {
       "Konsultasi teknis dan kolaborasi",
     ],
     direct: "Lebih nyaman kontak langsung?",
-    replyTime: "{text.replyTime}",
+    replyTime: "Biasanya dibalas di hari kerja, maksimal 1×24 jam.",
     chatLabel: "Chat dengan Asisten Teguh",
     subtitle: "Asisten AI · harga final dikonfirmasi Teguh",
     reset: "Mulai percakapan baru",
-    start: "Mulai percakapan",
     typing: "Asisten sedang mengetik",
     loadingSuggestions: "Menyiapkan pilihan…",
-    placeholder: "Tulis kebutuhanmu…",
+    placeholder: "Tulis kebutuhan Anda…",
     inputLabel: "Tulis pesan untuk Asisten Teguh",
     send: "Kirim pesan",
     consent:
@@ -44,7 +44,6 @@ const TEXT = {
       "Hi, I'm Teguh's Assistant. Tell me a little about what you want to build or fix, and I'll help map out what you need. What are you looking for help with?",
     unavailable: "The chat is having trouble. You can contact Teguh on WhatsApp.",
     error: "Sorry, something went wrong.",
-    label: "Contact · Yogyakarta, Indonesia",
     heading: "Start with a short story.",
     intro:
       "Tell me what you want to build or fix. Teguh's Assistant helps summarize what you need before passing it on to Teguh.",
@@ -60,7 +59,6 @@ const TEXT = {
     chatLabel: "Chat with Teguh's Assistant",
     subtitle: "AI assistant · final prices confirmed by Teguh",
     reset: "Start a new conversation",
-    start: "Start of conversation",
     typing: "The assistant is typing",
     loadingSuggestions: "Preparing options…",
     placeholder: "Describe what you need…",
@@ -227,95 +225,75 @@ export default function ContactChat({ locale }: { locale: Locale }) {
   const latestMessage = messages[messages.length - 1];
 
   return (
-    <div className="mx-auto min-h-screen max-w-6xl px-5 pb-16 pt-24 sm:px-8 lg:pb-24 lg:pt-28">
-      <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
-        {text.label}
-      </p>
-      <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl">
-        {text.heading}
-      </h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--text-muted)] sm:text-base">
-        {text.intro}
-      </p>
+    <div className="page page-top">
+      <PageHeader title={text.heading}>
+        <p>{text.intro}</p>
+      </PageHeader>
 
-      <section className="mt-8 grid items-start gap-6 lg:mt-12 lg:grid-cols-[0.78fr_1.22fr] lg:gap-12">
-        <aside className="pt-1">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--text-muted)]">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            {text.open}
-          </div>
-          <h2 className="mb-4 mt-8 hidden text-sm font-semibold text-[var(--text)] lg:block">{text.helpTitle}</h2>
-          <ul className="hidden space-y-3 text-sm text-[var(--text-muted)] lg:block">
-            {text.help.map((item, index) => (
+      <div className="grid items-start gap-12 lg:grid-cols-[5fr_7fr]">
+        <aside className="order-last lg:order-first">
+          <p className="status">{text.open}</p>
+          <h2 className="t-h3 mt-8">{text.helpTitle}</h2>
+          <ul className="mt-3 space-y-2 text-ink-muted">
+            {text.help.map((item) => (
               <li key={item} className="flex items-start gap-3">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-[var(--border)] text-[10px] text-[var(--text-subtle)]">
-                  0{index + 1}
-                </span>
-                <span className="pt-0.5">{item}</span>
+                <Check size={18} className="mt-1 shrink-0 text-brand" aria-hidden="true" />
+                {item}
               </li>
             ))}
           </ul>
 
-          <div className="mt-8 hidden border-t border-[var(--border)] pt-5 lg:block">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-              {text.direct}
-            </p>
-            <a className="flex items-center gap-2 py-1.5 text-sm text-[var(--text)] underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>
-              <Mail size={15} /> {CONTACT_EMAIL}
-            </a>
-            <a className="flex items-center gap-2 py-1.5 text-sm text-[var(--text)] underline underline-offset-4" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={15} /> WhatsApp Teguh
-            </a>
-            <p className="mt-3 flex items-center gap-2 text-xs text-[var(--text-subtle)]">
-              <MapPin size={14} /> Yogyakarta, Indonesia
-            </p>
-          </div>
-          <p className="mt-3 flex items-start gap-2 text-xs leading-5 text-[var(--text-subtle)] lg:mt-5">
-            <Clock3 size={14} className="mt-0.5 shrink-0" /> Biasanya dibalas di hari kerja, maksimal 1×24 jam.
-          </p>
+          <h2 className="t-h3 mt-8">{text.direct}</h2>
+          <ul className="mt-3 space-y-2 text-ink-muted">
+            <li className="flex items-center gap-3">
+              <MessageCircle size={18} className="shrink-0" aria-hidden="true" />
+              <a className="link-inline" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                WhatsApp Teguh
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <Mail size={18} className="shrink-0" aria-hidden="true" />
+              <a className="link-inline break-all" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+            </li>
+            <li className="flex items-center gap-3">
+              <MapPin size={18} className="shrink-0" aria-hidden="true" />
+              Yogyakarta, Indonesia
+            </li>
+          </ul>
+          <p className="t-small mt-6 text-ink-subtle">{text.replyTime}</p>
         </aside>
 
-        <section className="flex min-h-[590px] flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-[0_16px_55px_rgba(17,17,17,0.07)] sm:min-h-[620px]" aria-label={text.chatLabel}>
-          <header className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5 sm:px-5">
-            <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--text)] text-xs font-bold tracking-wide text-white">TW</div>
-              <div>
-                <p className="text-sm font-semibold text-[var(--text)]">{BOT_NAME[locale]}</p>
-                <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">{text.subtitle}</p>
-              </div>
+        <section className="card flex h-[620px] max-h-[calc(100dvh-7rem)] flex-col" aria-label={text.chatLabel}>
+          <header className="flex items-center gap-3 border-b border-line py-3 pl-4 pr-2">
+            <Image src="/favicon/favicon-96x96.png" alt="" width={40} height={40} className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="t-label">{BOT_NAME[locale]}</p>
+              <p className="t-meta text-ink-subtle">{text.subtitle}</p>
             </div>
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-lg p-2 text-[var(--text-muted)] transition hover:bg-[var(--surface)] hover:text-[var(--text)]"
-              aria-label={text.reset}
-              title={text.reset}
-            >
-              <RotateCcw size={17} />
+            <button type="button" onClick={reset} className="btn-icon" aria-label={text.reset} title={text.reset}>
+              <RotateCcw size={18} />
             </button>
           </header>
 
-          <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-gradient-to-b from-white to-[#fdfdfd] px-4 py-5 sm:min-h-[390px] sm:px-6 sm:py-6" aria-live="polite">
-            <p className="mb-5 text-center text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">{text.start}</p>
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-6" aria-live="polite">
             {messages.map((message, index) => (
               <div key={`${index}-${message.role}`} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
-                {message.role === "assistant" && (
-                  <div className="mr-2 mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-lg border border-[var(--border)] bg-white text-[8px] font-bold text-[var(--text)]">TW</div>
-                )}
-                <div className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed sm:max-w-[84%] sm:px-4 sm:py-3 ${
+                <div className={`t-small max-w-[85%] whitespace-pre-wrap rounded-md px-3.5 py-2.5 ${
                   message.role === "user"
-                    ? "rounded-br-md bg-[var(--text)] text-white"
+                    ? "bg-brand-tint"
                     : message.error
-                      ? "rounded-bl-md border border-red-200 bg-red-50 text-red-700"
-                      : "rounded-bl-md bg-[var(--surface)] text-[var(--text)]"
+                      ? "bg-danger-tint text-danger"
+                      : "bg-surface"
                 }`}>
                   {message.content ? (
                     <Linkified text={message.content} />
                   ) : (
                     <span className="inline-flex gap-1 py-1" aria-label={text.typing}>
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)]" />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)] [animation-delay:150ms]" />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[var(--text-muted)] [animation-delay:300ms]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-subtle" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-subtle [animation-delay:150ms]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-subtle [animation-delay:300ms]" />
                     </span>
                   )}
                 </div>
@@ -323,25 +301,25 @@ export default function ContactChat({ locale }: { locale: Locale }) {
             ))}
 
             {latestMessage?.role === "assistant" && !latestMessage.error && !loading && (
-              <div className="ml-8 flex flex-wrap gap-2 pt-0.5">
+              <div className="flex flex-wrap gap-2 pt-1">
                 {suggestions.map((suggestion) => (
                   <button
                     key={suggestion}
                     type="button"
                     onClick={() => void send(suggestion)}
                     disabled={suggestionsLoading}
-                    className="rounded-full border border-[var(--border-strong)] bg-white px-3 py-2 text-left text-[11px] text-[var(--text)] transition hover:bg-[var(--surface)] disabled:opacity-60 sm:py-2.5 sm:text-xs"
+                    className="t-meta rounded-md border border-control px-3 py-2 text-left transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
                   >
                     {suggestion}
                   </button>
                 ))}
-                {suggestionsLoading && <span className="py-2 text-[11px] text-[var(--text-subtle)]">{text.loadingSuggestions}</span>}
+                {suggestionsLoading && <span className="t-meta py-2 text-ink-subtle">{text.loadingSuggestions}</span>}
               </div>
             )}
           </div>
 
-          <form onSubmit={handleSubmit} className="border-t border-[var(--border)] bg-white px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
-            <div className="flex items-end gap-2 rounded-xl border border-[var(--border-strong)] p-1.5 pl-3">
+          <form onSubmit={handleSubmit} className="border-t border-line p-4">
+            <div className="flex items-end gap-2">
               <textarea
                 ref={inputRef}
                 value={input}
@@ -356,19 +334,26 @@ export default function ContactChat({ locale }: { locale: Locale }) {
                 maxLength={MAX_CHARS}
                 placeholder={text.placeholder}
                 aria-label={text.inputLabel}
-                className="max-h-28 min-h-10 flex-1 resize-none border-0 bg-transparent py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-subtle)] focus:ring-0"
+                className="form-input max-h-28 flex-1 resize-none"
               />
-              <button type="submit" disabled={loading || !input.trim()} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--text)] text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40" aria-label={text.send}>
-                <Send size={15} />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="btn-primary w-11 shrink-0 !px-0"
+                aria-label={text.send}
+              >
+                <Send size={18} />
               </button>
             </div>
-            <p className="mt-2.5 px-1 text-[10px] leading-relaxed text-[var(--text-subtle)] sm:text-[11px]">
+            <p className="t-meta mt-3 text-ink-subtle">
               {text.consent}{" "}
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-[var(--text-muted)] underline underline-offset-2">WhatsApp Teguh</a>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="link-inline">
+                WhatsApp Teguh
+              </a>
             </p>
           </form>
         </section>
-      </section>
+      </div>
     </div>
   );
 }

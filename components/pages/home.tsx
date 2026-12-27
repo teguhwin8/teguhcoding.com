@@ -2,7 +2,8 @@ import { Metadata } from "next";
 import { Hero } from "@/components/hero";
 import { FeaturedProjects } from "@/components/featured-projects";
 import { LatestBlog } from "@/components/latest-blog";
-import { MarqueeBar } from "@/components/marquee-bar";
+import { CtaBand } from "@/components/cta-band";
+import { HomePrices } from "@/components/home-prices";
 import { WhyMe } from "@/components/why-me";
 import { getAllPosts, getProjects, getServices } from "@/lib/cms";
 import { JsonLd } from "@/components/json-ld";
@@ -67,10 +68,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
     <div>
       <JsonLd data={homeJsonLd(locale)} />
       <Hero locale={locale} />
-      <MarqueeBar locale={locale} />
-      <WhyMe locale={locale} services={services.groups} />
+      <HomePrices locale={locale} services={services.groups} />
       <FeaturedProjects locale={locale} projects={projects} />
+      <WhyMe locale={locale} />
       <LatestBlog locale={locale} posts={latestPosts} />
+      <div className="page pb-14 md:pb-24">
+        <CtaBand locale={locale} />
+      </div>
     </div>
   );
 }
