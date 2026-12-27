@@ -95,8 +95,8 @@ teguhcoding.com/
 - **Draft & jadwal**: draft hanya terlihat di `/preview/<slug>`. Artikel berstatus terbit dengan tanggal tayang di masa depan muncul otomatis, paling lambat 10 menit setelah jadwal
 - **Cache**: hook `cms/hooks/revalidate.ts` menghapus cache setiap ada perubahan di dashboard
 - **Skema berubah**: edit file di `cms/`, lalu `pnpm cms:types`, `pnpm payload migrate:create <nama>`, dan `pnpm cms:migrate`. `push` sengaja dimatikan
-- **Migrasi produksi**: buka tunnel `ssh -N -L 55432:127.0.0.1:5432 sumopod`, lalu jalankan `cms:migrate` dengan `DATABASE_URL` berisi nilai `CMS_PROD_TUNNEL_URL`
-- **Koneksi produksi**: Vercel masuk lewat PgBouncer di VPS (port 6432, wajib TLS, mode transaksi, hanya database `teguhcoding_cms`). Sertifikatnya self-signed dan dipin lewat `DATABASE_CA_CERT`. Konfigurasi di `/etc/pgbouncer/`. Kalau password role `teguhcoding` diganti, perbarui juga `userlist.txt` di sana lalu restart PgBouncer. Migrasi tetap lewat tunnel
+- **Migrasi produksi**: buka tunnel `ssh -N -L 55432:127.0.0.1:5432 sumopod`, lalu jalankan `cms:migrate` dengan `CMS_DATABASE_URL` berisi nilai `CMS_PROD_TUNNEL_URL`
+- **Koneksi produksi**: Vercel masuk lewat PgBouncer di VPS (port 6432, wajib TLS, mode transaksi, hanya database `teguhcoding_cms`). Sertifikatnya self-signed dan dipin lewat `CMS_DATABASE_CA_CERT`. Konfigurasi di `/etc/pgbouncer/`. Kalau password role `teguhcoding` diganti, perbarui juga `userlist.txt` di sana lalu restart PgBouncer. Migrasi tetap lewat tunnel
 - **Upload gambar**: butuh `BLOB_READ_WRITE_TOKEN` di Vercel, karena disk Vercel tidak permanen
 
 ### 2. AI-Powered Content Generation
@@ -146,8 +146,8 @@ OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxx
 API_SECRET_TOKEN=your_secret_token_here
 
 # CMS (Payload)
-DATABASE_URL=postgres://user@localhost:5432/teguhcoding_dev
-DATABASE_CA_CERT=            # sertifikat server database, hanya untuk koneksi TLS
+CMS_DATABASE_URL=postgres://user@localhost:5432/teguhcoding_dev
+CMS_DATABASE_CA_CERT=            # sertifikat server database, hanya untuk koneksi TLS
 PAYLOAD_SECRET=              # openssl rand -hex 32
 BLOB_READ_WRITE_TOKEN=       # hanya di Vercel
 ```
@@ -418,7 +418,7 @@ Pastikan semua env vars dari `.env.local` sudah di-set di Vercel dashboard:
 - CONTACT_FROM_EMAIL
 - CONTACT_TO_EMAIL
 - API_SECRET_TOKEN
-- DATABASE_URL, DATABASE_CA_CERT, PAYLOAD_SECRET, BLOB_READ_WRITE_TOKEN
+- CMS_DATABASE_URL, CMS_DATABASE_CA_CERT, PAYLOAD_SECRET, BLOB_READ_WRITE_TOKEN
 - (Optional) WORDPRESS_* variables
 
 ### Build Process

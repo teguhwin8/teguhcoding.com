@@ -18,9 +18,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** TLS options for the production database, whose self-signed certificate is pinned. */
 function databaseSsl() {
-  const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, "\n");
+  const ca = process.env.CMS_DATABASE_CA_CERT?.replace(/\\n/g, "\n");
   if (!ca) return undefined;
-  const { hostname } = new URL(process.env.DATABASE_URL || "");
+  const { hostname } = new URL(process.env.CMS_DATABASE_URL || "");
   return {
     ca,
     // pg does not pass an IP host on to Node, which would then check for "localhost".
@@ -59,7 +59,8 @@ export default buildConfig({
     : {}),
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URL || "",
+      // Not DATABASE_URL: a Neon integration on the Vercel project injects its own value there.
+      connectionString: process.env.CMS_DATABASE_URL || "",
       // Each serverless instance keeps its own pool, so keep it small.
       max: 5,
       ssl: databaseSsl(),
