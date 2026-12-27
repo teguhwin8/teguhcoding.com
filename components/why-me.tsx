@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { services } from "@/lib/chatbot/knowledge";
+import type { Services } from "@/lib/cms";
 
-// Semua klaim di sini harus punya padanan di lib/chatbot/knowledge.ts.
+// Semua klaim di sini harus punya padanan di "Layanan & Harga" (dashboard) atau lib/chatbot/knowledge.ts.
 const reasons = [
   {
     title: "Isinya bisa Anda ubah sendiri",
@@ -30,19 +30,20 @@ function startingPrice(range: string): string {
   return unit ? `${low} ${unit}` : low;
 }
 
-const priceAnchors = [
+const anchors = [
   { label: "Landing page", prefix: "Landing page" },
   { label: "Company profile", prefix: "Company profile" },
   { label: "Website sekolah", prefix: "Website sekolah" },
   { label: "Toko online", prefix: "Toko online" },
-].flatMap(({ label, prefix }) => {
-  const item = services
-    .flatMap((group) => group.items)
-    .find((i) => i.name.startsWith(prefix));
-  return item ? [{ label, price: startingPrice(item.price) }] : [];
-});
+];
 
-export function WhyMe() {
+export function WhyMe({ services }: { services: Services["groups"] }) {
+  const items = services.flatMap((group) => group.items);
+  const priceAnchors = anchors.flatMap(({ label, prefix }) => {
+    const item = items.find((i) => i.name.startsWith(prefix));
+    return item ? [{ label, price: startingPrice(item.price) }] : [];
+  });
+
   return (
     <section className="py-20 px-6">
       <div className="max-w-6xl mx-auto">

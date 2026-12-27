@@ -4,7 +4,7 @@ import { FeaturedProjects } from "@/components/featured-projects";
 import { LatestBlog } from "@/components/latest-blog";
 import { MarqueeBar } from "@/components/marquee-bar";
 import { WhyMe } from "@/components/why-me";
-import { getAllPosts } from "@/lib/markdown";
+import { getAllPosts, getProjects, getServices } from "@/lib/cms";
 import { JsonLd } from "@/components/json-ld";
 import { ORGANIZATION, PERSON, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
 
@@ -51,7 +51,11 @@ export const revalidate = 60;
 export const dynamic = "force-static";
 
 export default async function Home() {
-  const allPosts = await getAllPosts();
+  const [allPosts, projects, services] = await Promise.all([
+    getAllPosts(),
+    getProjects(),
+    getServices(),
+  ]);
   const latestPosts = allPosts.slice(0, 9);
 
   return (
@@ -59,8 +63,8 @@ export default async function Home() {
       <JsonLd data={homeJsonLd} />
       <Hero />
       <MarqueeBar />
-      <WhyMe />
-      <FeaturedProjects />
+      <WhyMe services={services.groups} />
+      <FeaturedProjects projects={projects} />
       <LatestBlog posts={latestPosts} />
     </div>
   );

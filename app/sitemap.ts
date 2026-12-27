@@ -1,6 +1,5 @@
 import { MetadataRoute } from "next";
-import { getAllPosts } from "@/lib/markdown";
-import { projects } from "@/lib/projects";
+import { getAllPosts, getProjects } from "@/lib/cms";
 
 const BASE_URL = "https://teguhcoding.com";
 
@@ -69,6 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
     // Dynamic project pages
+    const projects = await getProjects();
     const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
         url: `${BASE_URL}/projects/${project.slug}`,
         lastModified: now,

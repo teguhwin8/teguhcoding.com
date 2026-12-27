@@ -4,8 +4,10 @@ import path from 'path';
 
 export async function GET(req: Request) {
   try {
-    const authCookie = req.headers.get('cookie')?.includes('auth_token=authenticated');
-    if (!authCookie) {
+    const authHeader = req.headers.get('authorization');
+    const secretToken = process.env.API_SECRET_TOKEN;
+
+    if (!secretToken || authHeader !== `Bearer ${secretToken}`) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -89,8 +91,10 @@ export async function GET(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const authCookie = req.headers.get('cookie')?.includes('auth_token=authenticated');
-    if (!authCookie) {
+    const authHeader = req.headers.get('authorization');
+    const secretToken = process.env.API_SECRET_TOKEN;
+
+    if (!secretToken || authHeader !== `Bearer ${secretToken}`) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

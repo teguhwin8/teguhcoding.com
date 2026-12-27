@@ -6,13 +6,12 @@ import { useRouter } from "next/navigation";
 import { Search, X, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { WordPressPost } from "@/lib/types";
-import { htmlToPlainText } from "@/lib/html-text";
+import type { PostSummary } from "@/lib/cms";
 
 export function SearchBar() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<WordPressPost[]>([]);
+  const [results, setResults] = useState<PostSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [mounted, setMounted] = useState(false);
@@ -66,7 +65,7 @@ export function SearchBar() {
     setLoading(true);
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-      const data: WordPressPost[] = await res.json();
+      const data: PostSummary[] = await res.json();
       setResults(Array.isArray(data) ? data.slice(0, 6) : []);
     } catch {
       setResults([]);
@@ -178,12 +177,8 @@ export function SearchBar() {
             {results.length > 0 && (
               <ul className="max-h-64 overflow-y-auto divide-y divide-[var(--border)]">
                 {results.map((post, idx) => {
-                  const category = post._embedded?.["wp:term"]?.[0]?.[0];
-                  const excerpt = post.excerpt?.rendered ? htmlToPlainText(post.excerpt.rendered).slice(0, 90) : "";
-                  const titleText = post.title?.rendered ? htmlToPlainText(post.title.rendered) : "";
-                  const categoryName = category?.name ? htmlToPlainText(category.name) : "";
                   return (
-                    <li key={`${post.id}-${idx}`}>
+                    <li key={post.slug}>
                       <Link
                         href={`/blog/${post.slug}`}
                         onClick={closeSearch}
@@ -192,17 +187,17 @@ export function SearchBar() {
                         }`}
                       >
                         <div className="flex items-center gap-2 mb-0.5">
-                          {category && (
+                          {post.tags[0] && (
                             <span className="text-[10px] px-2 py-0.5 bg-[var(--text)] text-white rounded-full font-medium shrink-0">
-                              {categoryName}
+                              {post.tags[0]}
                             </span>
                           )}
                           <span className="font-medium text-[var(--text)] text-sm line-clamp-1">
-                            {titleText}
+                            {post.title}
                           </span>
                         </div>
-                        {excerpt && (
-                          <p className="text-xs text-[var(--text-subtle)] line-clamp-1">{excerpt}</p>
+                        {post.excerpt && (
+                          <p className="text-xs text-[var(--text-subtle)] line-clamp-1">{post.excerpt}</p>
                         )}
                       </Link>
                     </li>

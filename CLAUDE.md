@@ -2,18 +2,18 @@
 
 ## Project Overview
 
-Teguh Coding adalah personal website dan tech blog yang dibangun dengan Next.js 16 (canary). Website ini menampilkan portfolio, blog posts tentang teknologi, dan berbagai fitur AI-powered untuk content generation.
+Teguh Coding adalah personal website dan tech blog yang dibangun dengan Next.js 16. Website ini menampilkan portfolio, blog posts tentang teknologi, dan berbagai fitur AI-powered untuk content generation.
 
 **Live URL**: teguhcoding.com  
 **Tech Stack**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Radix UI  
-**Content**: Markdown-based blog system dengan AI-generated content support  
+**Content**: Payload CMS + PostgreSQL, isi artikel ditulis dalam Markdown  
 **Deployment**: Vercel
 
 ## Architecture & Technology Stack
 
 ### Core Technologies
-- **Framework**: Next.js 16.3.0-canary.71 dengan App Router
-- **React**: Version 19.2.7 (latest)
+- **Framework**: Next.js 16.5.3 dengan App Router
+- **React**: Version 19.3.1
 - **TypeScript**: 5.3.3
 - **Styling**: Tailwind CSS 3.4.1 dengan tailwindcss-animate
 - **UI Components**: Radix UI (comprehensive component library)
@@ -43,24 +43,20 @@ Teguh Coding adalah personal website dan tech blog yang dibangun dengan Next.js 
 
 ```
 teguhcoding.com/
-├── app/                          # Next.js App Router
-│   ├── layout.tsx                # Root layout
-│   ├── page.tsx                  # Homepage
-│   ├── blog/                     # Blog pages
-│   ├── projects/                 # Projects showcase
-│   ├── experience/               # Work experience
-│   ├── education/                # Education history
-│   ├── contact/                  # Contact form
-│   ├── search/                   # Search functionality
-│   └── api/                      # API routes
-│       ├── contact/              # Contact form handler (Resend)
-│       ├── generate-post/        # AI post generation
-│       ├── generate-youtube/     # YouTube content generation
-│       ├── publish-post/         # Publish markdown post
-│       ├── delete-post/          # Delete blog post
-│       ├── articles/             # Articles API
-│       ├── search/               # Search API
-│       └── auth/                 # Authentication
+├── app/
+│   ├── (frontend)/               # Halaman publik (layout, beranda, blog, projects, jasa, dll.)
+│   │   ├── [...rest]/            # Mengarahkan alamat asal ke not-found.tsx
+│   │   └── preview/[slug]/       # Pratinjau draft, hanya untuk admin yang login
+│   ├── (payload)/                # Dashboard /admin dan REST API /cms-api milik Payload
+│   ├── api/                      # contact, chat, search, generate-*, publish-post, delete-post
+│   ├── llms.txt/, robots.ts, sitemap.ts
+├── payload.config.ts             # Konfigurasi CMS
+├── payload-types.ts              # Dibuat otomatis: pnpm cms:types
+├── cms/
+│   ├── collections/, globals/    # Artikel, Project, Gambar, Calon klien, Admin, Layanan & Harga
+│   ├── hooks/                    # Hapus cache dan kirim IndexNow setelah publish
+│   ├── migrations/               # Perubahan skema database
+│   ├── import.ts, seed/          # Impor sekali jalan dari konten berbasis file
 ├── components/                   # React components
 │   ├── ui/                       # Radix UI components (shadcn/ui style)
 │   ├── hero.tsx                  # Homepage hero
@@ -75,14 +71,14 @@ teguhcoding.com/
 │   ├── table-of-contents.tsx    # ToC for blog posts
 │   └── theme-toggle.tsx         # Dark/light mode toggle
 ├── lib/                          # Utility functions
-│   ├── markdown.ts               # Markdown processing & blog post utilities
-│   ├── projects.ts               # Projects data
+│   ├── cms.ts                    # Semua pembacaan konten dari Payload (dengan cache)
+│   ├── leads.ts                  # Simpan calon klien ke dashboard
 │   ├── toc.ts                    # Table of contents generation
 │   ├── html-text.ts              # HTML to text conversion
 │   ├── types.ts                  # TypeScript type definitions
 │   └── utils.ts                  # General utilities
 ├── content/
-│   └── blog/                     # Markdown blog posts
+│   └── blog/                     # Arsip artikel lama. TIDAK dibaca situs lagi
 ├── public/                       # Static assets
 ├── .agents/
 │   └── mcp.json                  # MCP server configuration
@@ -92,12 +88,16 @@ teguhcoding.com/
 
 ## Key Features
 
-### 1. Blog System
-- **Markdown-based**: Blog posts stored as `.md` files in `content/blog/`
-- **Frontmatter**: Uses gray-matter untuk metadata (title, tags, date, cover_image, source_url)
-- **Reading Time**: Auto-calculated (200 words/minute)
-- **Tags**: Tag-based filtering and organization
-- **Search**: Full-text search across blog posts
+### 1. CMS (Payload)
+- **Dashboard**: `/admin`. Mengelola artikel, project, gambar, layanan & harga, dan calon klien
+- **Sumber data**: PostgreSQL di VPS Sumopod (`teguhcoding_cms`). Development memakai database lokal `teguhcoding_dev`
+- **Membaca konten**: selalu lewat `lib/cms.ts`, jangan panggil Payload langsung dari halaman
+- **Draft & jadwal**: draft hanya terlihat di `/preview/<slug>`. Artikel berstatus terbit dengan tanggal tayang di masa depan muncul otomatis, paling lambat 10 menit setelah jadwal
+- **Cache**: hook `cms/hooks/revalidate.ts` menghapus cache setiap ada perubahan di dashboard
+- **Skema berubah**: edit file di `cms/`, lalu `pnpm cms:types`, `pnpm payload migrate:create <nama>`, dan `pnpm cms:migrate`. `push` sengaja dimatikan
+- **Migrasi produksi**: buka tunnel `ssh -N -L 55432:127.0.0.1:5432 sumopod`, lalu jalankan `cms:migrate` dengan `DATABASE_URL` berisi nilai `CMS_PROD_TUNNEL_URL`
+- **Koneksi produksi**: Vercel masuk lewat PgBouncer di VPS (port 6432, wajib TLS, mode transaksi, hanya database `teguhcoding_cms`). Sertifikatnya self-signed dan dipin lewat `DATABASE_CA_CERT`. Konfigurasi di `/etc/pgbouncer/`. Kalau password role `teguhcoding` diganti, perbarui juga `userlist.txt` di sana lalu restart PgBouncer. Migrasi tetap lewat tunnel
+- **Upload gambar**: butuh `BLOB_READ_WRITE_TOKEN` di Vercel, karena disk Vercel tidak permanen
 
 ### 2. AI-Powered Content Generation
 - **Auto Blog Generation**: AI generates blog posts dari URL atau manual text input
@@ -107,10 +107,10 @@ teguhcoding.com/
 - **Metadata Generation**: AI generates title, tags, dan excerpt dalam Bahasa Indonesia
 
 ### 3. Content Management
-- **Publish**: API endpoint untuk publish markdown posts
+- **Publish**: lewat dashboard, atau `/api/publish-post` untuk otomasi
 - **Delete**: API endpoint untuk delete posts
 - **Authentication**: Bearer token authentication untuk protected endpoints
-- **Cookie Auth**: Support untuk cookie-based authentication
+- **Admin lama nonaktif**: `/bahlil`, `/bahlil/login`, dan `/api/auth` dibalas 404 oleh `proxy.ts`. Penggantinya `/admin`
 
 ### 4. Contact System
 - **Resend Integration**: Email handling via Resend API
@@ -144,6 +144,12 @@ OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxx
 
 # Authentication
 API_SECRET_TOKEN=your_secret_token_here
+
+# CMS (Payload)
+DATABASE_URL=postgres://user@localhost:5432/teguhcoding_dev
+DATABASE_CA_CERT=            # sertifikat server database, hanya untuk koneksi TLS
+PAYLOAD_SECRET=              # openssl rand -hex 32
+BLOB_READ_WRITE_TOKEN=       # hanya di Vercel
 ```
 
 **IMPORTANT**: Jangan commit `.env.local` ke git. Gunakan `.env.local.example` sebagai template.
@@ -153,7 +159,7 @@ API_SECRET_TOKEN=your_secret_token_here
 ### POST `/api/generate-post`
 Generate blog post dari URL atau manual text menggunakan OpenAI.
 
-**Authentication**: Bearer token atau cookie auth required
+**Authentication**: Bearer token required
 
 **Request Body**:
 ```json
@@ -182,22 +188,22 @@ Generate blog post dari URL atau manual text menggunakan OpenAI.
 6. Return markdown dengan frontmatter
 
 ### POST `/api/publish-post`
-Publish markdown content ke file system.
+Buat atau perbarui artikel di CMS dari Markdown + frontmatter. `originalSlug` (opsional) dipakai saat mengganti slug.
 
-**Authentication**: Bearer token atau cookie auth required
+**Authentication**: Bearer token required
 
 **Request Body**:
 ```json
 {
   "slug": "article-slug",
-  "content": "---\ntitle: \"...\"\n..."
+  "markdownContent": "---\ntitle: \"...\"\n..."
 }
 ```
 
 ### DELETE `/api/delete-post`
-Delete blog post file.
+Hapus artikel dari CMS.
 
-**Authentication**: Bearer token atau cookie auth required
+**Authentication**: Bearer token required
 
 **Request Body**:
 ```json
@@ -231,8 +237,8 @@ Chatbot "Asisten Teguh" (OpenAI Responses API, streaming teks biasa).
 ```
 
 **Catatan**:
-- Pengetahuan bot (profil, layanan, harga, aturan) ada di `lib/chatbot/knowledge.ts`. Harga hanya boleh berasal dari daftar `services` di file itu.
-- Fungsi `kirim_ke_teguh` meneruskan calon klien ke Telegram (`lib/telegram.ts`) setelah pengunjung setuju.
+- Pengetahuan bot (profil dan aturan) ada di `lib/chatbot/knowledge.ts`. Harga, ketentuan, dan project diambil dari dashboard ("Layanan & Harga" dan "Project").
+- Fungsi `kirim_ke_teguh` menyimpan calon klien ke dashboard dan meneruskannya ke Telegram (`lib/telegram.ts`) setelah pengunjung setuju.
 - UI: `components/chat-widget.tsx`, dipasang di `app/layout.tsx` (disembunyikan di `/bahlil`).
 - Env: `OPENAI_CHAT_API_KEY` (key khusus chatbot dengan budget limit), `OPENAI_CHAT_MODEL` (default `gpt-6-luna`), `TELEGRAM_LEADS_BOT_TOKEN`, `TELEGRAM_LEADS_CHAT_ID`.
 
@@ -242,7 +248,7 @@ Fetch articles dari WordPress API (optional integration).
 ### POST `/api/generate-youtube`
 Generate YouTube-related content menggunakan AI.
 
-**Authentication**: Bearer token atau cookie auth required
+**Authentication**: Bearer token required
 
 ### GET/POST `/api/search`
 Search blog posts by keyword.
@@ -304,15 +310,20 @@ Untuk menambah MCP servers, edit `.agents/mcp.json`:
 
 ### Setup
 ```bash
-# Install dependencies
-npm install
+# Install dependencies (pakai Node di .nvmrc)
+pnpm install
 
 # Setup environment variables
 cp .env.local.example .env.local
 # Edit .env.local dengan values yang sesuai
 
+# Siapkan database lokal
+createdb teguhcoding_dev
+pnpm cms:migrate
+pnpm cms:import
+
 # Run development server
-npm run dev
+pnpm dev
 ```
 
 ### Development
@@ -332,26 +343,11 @@ npm run lint
 
 ### Working with Blog Posts
 
-**Manual Creation**:
-1. Buat file `.md` baru di `content/blog/`
-2. Tambahkan frontmatter:
-```markdown
----
-title: "Post Title"
-source_url: "https://source.com"
-tags: ["tag1", "tag2"]
-date: "2026-07-08T00:00:00.000Z"
-cover_image: "https://image.url"
----
+**Dari dashboard**: `/admin` > Artikel > Buat Baru. Isi artikel berupa Markdown.
 
-Post content dalam Markdown...
-```
+**Dari agent atau otomasi**: `POST /api/publish-post` dengan Bearer token. Frontmatter yang dibaca: `title`, `tags`, `date`, `cover_image`, `source_url`.
 
-**AI Generation**:
-1. Gunakan dashboard atau API endpoint `/api/generate-post`
-2. Provide URL atau manual text
-3. AI generate content dalam Bahasa Indonesia
-4. Review dan publish via `/api/publish-post`
+Menambah file di `content/blog/` tidak lagi menerbitkan artikel.
 
 ## Important Patterns & Conventions
 
@@ -378,11 +374,11 @@ Post content dalam Markdown...
 - **Reading Time**: 200 words per minute calculation
 
 ### API Security
-- **Authentication**: Bearer token OR cookie-based auth
-- **Protected Routes**: `/api/generate-*`, `/api/publish-*`, `/api/delete-*`
-- **Public Routes**: `/api/contact`, `/api/search`, `/api/articles`
+- **Authentication**: Bearer token
+- **Protected Routes**: `/api/generate-*`, `/api/publish-*`, `/api/delete-*`, `/api/articles`
+- **Public Routes**: `/api/contact`, `/api/search`
 - **Token Check**: `process.env.API_SECRET_TOKEN`
-- **Cookie Check**: `auth_token=authenticated`
+- **Cookie auth**: sudah dihapus karena nilainya tetap dan bisa dipalsukan. Jangan dipakai lagi
 
 ### Error Handling
 - API routes return JSON dengan `{ error: string }` untuk errors
@@ -422,6 +418,7 @@ Pastikan semua env vars dari `.env.local` sudah di-set di Vercel dashboard:
 - CONTACT_FROM_EMAIL
 - CONTACT_TO_EMAIL
 - API_SECRET_TOKEN
+- DATABASE_URL, DATABASE_CA_CERT, PAYLOAD_SECRET, BLOB_READ_WRITE_TOKEN
 - (Optional) WORDPRESS_* variables
 
 ### Build Process
@@ -447,7 +444,6 @@ Build command akan:
 **"Unauthorized" pada API calls**:
 - Verify API_SECRET_TOKEN is set
 - Include Bearer token in Authorization header
-- Or ensure auth_token cookie is set
 
 **"Failed to fetch content" pada generate-post**:
 - Website might be blocking scraper
@@ -486,6 +482,6 @@ Build command akan:
 
 ---
 
-**Last Updated**: 2026-07-08  
+**Last Updated**: 2026-12-26  
 **Maintained By**: Teguh Widodo  
 **Questions**: Refer ke code comments atau contact via website

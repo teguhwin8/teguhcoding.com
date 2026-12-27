@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllPosts } from "@/lib/markdown";
+import { searchPosts } from "@/lib/cms";
 
 export async function GET(request: NextRequest) {
   const requestId = crypto.randomUUID();
   const startedAt = Date.now();
   const { searchParams } = new URL(request.url);
-  const query = searchParams.get("q")?.toLowerCase() ?? "";
+  const query = searchParams.get("q") ?? "";
 
   if (!query.trim()) {
     const response = NextResponse.json([]);
@@ -15,14 +15,8 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const allPosts = await getAllPosts();
-    
-    const posts = allPosts.filter(post => 
-      post.title.toLowerCase().includes(query) || 
-      post.excerpt.toLowerCase().includes(query) ||
-      (post.tags && post.tags.some(tag => tag.toLowerCase().includes(query)))
-    );
-    
+    const posts = await searchPosts(query);
+
     const response = NextResponse.json(posts);
     response.headers.set("x-request-id", requestId);
     console.info(

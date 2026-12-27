@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BlogPost } from "@/lib/markdown";
+import type { PostSummary } from "@/lib/cms";
 
 export default function ArticleCard({
   post,
   priority = false,
 }: {
-  post: BlogPost;
+  post: PostSummary;
   priority?: boolean;
 }) {
   const dateStr = new Date(post.date).toLocaleDateString("id-ID", {
@@ -14,14 +14,6 @@ export default function ArticleCard({
     month: "short",
     year: "numeric",
   });
-
-  const cleanExcerpt =
-    post.excerpt
-      .split("\n")
-      .filter((line) => line.trim().length > 0)[0]
-      ?.replace(/^#+\s+/, "")
-      .replace(/[*_`~[\]]/g, "")
-      .trim() || "";
 
   return (
     <article className="clean-card group flex flex-col overflow-hidden h-full">
@@ -65,7 +57,7 @@ export default function ArticleCard({
 
         {/* Excerpt */}
         <p className="text-sm text-[var(--text-muted)] mb-4 line-clamp-3 flex-grow leading-relaxed">
-          {cleanExcerpt}
+          {post.excerpt}
         </p>
 
         {/* Footer */}

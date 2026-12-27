@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink, ArrowRight } from "lucide-react";
-import { projects } from "@/lib/projects";
+import { getProjects } from "@/lib/cms";
 
 export const metadata: Metadata = pageMetadata({
   title: "Projects — Portfolio Web Development",
@@ -15,7 +15,9 @@ export const metadata: Metadata = pageMetadata({
     "Koleksi proyek web development oleh Teguh Widodo menggunakan Next.js, React, dan TypeScript.",
 });
 
-export default function Projects() {
+export default async function Projects() {
+  const projects = await getProjects();
+
   return (
     <div className="min-h-screen pt-24 pb-20 px-6">
       <div className="max-w-6xl mx-auto">
@@ -36,7 +38,7 @@ export default function Projects() {
         <section aria-label="Daftar proyek">
           <div className="space-y-6">
             {projects.map((project) => (
-              <div key={project.id} className="clean-card overflow-hidden group">
+              <div key={project.slug} className="clean-card overflow-hidden group">
                 <div className="grid md:grid-cols-[2fr_3fr] gap-0">
                   {/* Image */}
                   <div className="relative h-56 md:h-full min-h-[220px] overflow-hidden">

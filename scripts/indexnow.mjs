@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Submits changed URLs to IndexNow (Bing, Yandex, Seznam, Naver, ...).
+// Submits URLs of changed pages to IndexNow (Bing, Yandex, Seznam, Naver, ...).
+// Blog posts are submitted when they are published, see cms/hooks/indexnow.ts.
 // Usage: node scripts/indexnow.mjs <from-sha> <to-sha>
 //        node scripts/indexnow.mjs --urls https://teguhcoding.com/a https://teguhcoding.com/b
 import { execFileSync } from "node:child_process";
@@ -22,23 +23,13 @@ function urlsFromDiff(from, to) {
 
   const urls = new Set();
   for (const file of files) {
-    const post = file.match(/^content\/blog\/(.+)\.md$/);
-    if (post) {
-      urls.add(`${SITE}/blog/${post[1]}`);
-      urls.add(`${SITE}/blog`);
-      urls.add(`${SITE}/`);
-      urls.add(`${SITE}/llms.txt`);
-      continue;
-    }
-    const page = file.match(/^app\/((?:[^/[\]()]+\/)*)page\.tsx$/);
+    const page = file.match(/^app\/(?:\(frontend\)\/)?((?:[^/[\]()]+\/)*)page\.tsx$/);
     if (page) {
       if (/^(bahlil|search)\//.test(page[1])) continue; // admin + noindex pages
       urls.add(`${SITE}/${page[1].replace(/\/$/, "")}`);
       continue;
     }
-    if (file === "lib/projects.ts") urls.add(`${SITE}/projects`);
     if (file === "lib/experience.ts") urls.add(`${SITE}/experience`).add(`${SITE}/about`);
-    if (file === "lib/chatbot/knowledge.ts") urls.add(`${SITE}/jasa-pembuatan-website`);
   }
   return [...urls];
 }

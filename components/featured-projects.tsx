@@ -1,12 +1,12 @@
 "use client";
 
-import { projects } from "@/lib/projects";
+import type { Project } from "@/lib/cms";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 
-export function FeaturedProjects() {
+export function FeaturedProjects({ projects }: { projects: Project[] }) {
   return (
     <section className="py-20 px-6 border-t border-[var(--border)]">
       <div className="max-w-6xl mx-auto">
@@ -31,7 +31,7 @@ export function FeaturedProjects() {
         <div className="space-y-6">
           {projects.map((project, index) => (
             <motion.div
-              key={project.id}
+              key={project.slug}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { getAllPosts } from "@/lib/markdown";
+import { getAllPosts } from "@/lib/cms";
 import ArticleCard from "@/components/article-card";
 import TagFilter from "@/components/tag-filter";
 

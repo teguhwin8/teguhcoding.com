@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Search } from "lucide-react";
-import { getAllPosts, BlogPost } from "@/lib/markdown";
+import { searchPosts, type PostSummary } from "@/lib/cms";
 import ArticleCard from "@/components/article-card";
 
 interface SearchPageProps {
@@ -22,18 +22,12 @@ export async function generateMetadata({
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
-  const query = q?.trim().toLowerCase() ?? "";
+  const query = q?.trim() ?? "";
 
-  let posts: BlogPost[] = [];
+  let posts: PostSummary[] = [];
   if (query) {
     try {
-      const allPosts = await getAllPosts();
-      posts = allPosts.filter(
-        (post) =>
-          post.title.toLowerCase().includes(query) ||
-          post.excerpt.toLowerCase().includes(query) ||
-          (post.tags && post.tags.some((tag) => tag.toLowerCase().includes(query)))
-      );
+      posts = await searchPosts(query);
     } catch {
       posts = [];
     }

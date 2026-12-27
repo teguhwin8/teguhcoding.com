@@ -1,11 +1,10 @@
-import { getAllPosts } from "@/lib/markdown";
-import { projects } from "@/lib/projects";
-import { SITE_URL, toDescription } from "@/lib/seo";
+import { getAllPosts, getProjects } from "@/lib/cms";
+import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export async function GET() {
-  const posts = await getAllPosts();
+  const [posts, projects] = await Promise.all([getAllPosts(), getProjects()]);
 
   const lines = [
     "# Teguh Widodo",
@@ -32,7 +31,7 @@ export async function GET() {
     "",
     ...posts.map(
       (post) =>
-        `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${toDescription(post.excerpt, 140)}`,
+        `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${post.description}`,
     ),
     "",
   ];

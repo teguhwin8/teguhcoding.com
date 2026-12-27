@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import { projects } from "@/lib/projects";
+import { getProjects } from "@/lib/cms";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,7 +13,7 @@ export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const slug = (await params).slug;
-  const project = projects.find((p) => p.slug === slug);
+  const project = (await getProjects()).find((p) => p.slug === slug);
 
   if (!project) {
     return { title: "Project Not Found" };
@@ -34,8 +34,8 @@ export async function generateMetadata({
   });
 }
 
-export function generateStaticParams() {
-  return projects.map((project) => ({
+export async function generateStaticParams() {
+  return (await getProjects()).map((project) => ({
     slug: project.slug,
   }));
 }
@@ -46,7 +46,7 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const slug = (await params).slug;
-  const project = projects.find((project) => project.slug === slug);
+  const project = (await getProjects()).find((p) => p.slug === slug);
 
   if (!project) {
     return (

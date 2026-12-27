@@ -3,11 +3,11 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BlogPost } from "@/lib/markdown";
+import type { PostSummary } from "@/lib/cms";
 import ArticleCard from "@/components/article-card";
 
 interface LatestBlogProps {
-  posts: BlogPost[];
+  posts: PostSummary[];
 }
 
 export function LatestBlog({ posts }: LatestBlogProps) {

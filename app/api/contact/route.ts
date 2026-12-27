@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { saveLead } from "@/lib/leads";
 import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
 
 const CONTACT_SCHEMA = z.object({
@@ -70,6 +71,8 @@ export async function POST(request: NextRequest) {
     response.headers.set("x-request-id", requestId);
     return response;
   }
+
+  await saveLead({ source: "kontak", name, contact: email, need: subject, message });
 
   const resendApiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.CONTACT_FROM_EMAIL;

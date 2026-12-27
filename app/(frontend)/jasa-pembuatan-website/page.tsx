@@ -3,21 +3,21 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
 import { FaqSection } from "@/components/faq-section";
-import { services, terms } from "@/lib/chatbot/knowledge";
-import { projects } from "@/lib/projects";
+import { getProjects, getServices, type Services } from "@/lib/cms";
 import { WHATSAPP_CONSULT_URL } from "@/lib/chatbot/constants";
 import { ORGANIZATION, SITE_URL, pageMetadata } from "@/lib/seo";
 
 const PATH = "/jasa-pembuatan-website";
-const DESCRIPTION =
-  "Daftar harga jasa pembuatan website dari Yogyakarta: landing page mulai Rp1,5 juta, company profile, website sekolah, toko online, dan keamanan website. Konsultasi gratis.";
 
 const TITLE = "Harga Jasa Pembuatan Website & Aplikasi di Yogyakarta | Teguh Widodo";
 
-export const metadata: Metadata = {
-  ...pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH }),
-  title: { absolute: TITLE },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { metaDescription } = await getServices();
+  return {
+    ...pageMetadata({ title: TITLE, description: metaDescription, path: PATH }),
+    title: { absolute: TITLE },
+  };
+}
 
 const steps = [
   {
@@ -38,98 +38,55 @@ const steps = [
   },
 ];
 
-const faq = [
-  {
-    question: "Berapa biaya pembuatan website?",
-    answer:
-      "Kisarannya: landing page Rp1,5–3 juta, company profile Rp3,5–7 juta, website sekolah Rp4–8 juta, dan toko online Rp7–15 juta. Angka pastinya tergantung jumlah halaman dan fitur, dan baru ditentukan setelah kebutuhan jelas. Konsultasi awalnya gratis.",
-  },
-  {
-    question: "Apa saja yang sudah termasuk dalam paket pembuatan website?",
-    answer:
-      "Tampilan responsif untuk HP dan desktop, SSL, SEO dasar, panduan singkat cara mengelola isi, dan garansi perbaikan bug 30 hari setelah serah terima.",
-  },
-  {
-    question: "Siapa PT Kreasi Web Nusantara?",
-    answer:
-      "Badan usaha yang saya (Teguh Widodo) pimpin untuk menagih proyek secara resmi. Jadi ada invoice dan kuitansi atas nama perusahaan, tapi yang Anda ajak bicara dan yang mengerjakan tetap saya sendiri.",
-  },
-  {
-    question: "Apakah harga sudah termasuk hosting dan domain?",
-    answer:
-      "Belum. Biaya hosting dan domain dihitung terpisah sesuai kebutuhan website Anda.",
-  },
-  {
-    question: "Bagaimana sistem pembayarannya?",
-    answer:
-      "DP 50% di awal dan pelunasan saat serah terima. Untuk proyek besar, pembayaran bisa dicicil per tahap.",
-  },
-  {
-    question: "Apakah melayani sekolah, instansi, atau yayasan?",
-    answer:
-      "Ya. Tersedia website sekolah/madrasah lengkap dengan modul PPDB online, serta invoice dan kuitansi resmi untuk sekolah, instansi, dan yayasan. Ada potongan harga jika beberapa website dikerjakan sekaligus.",
-  },
-  {
-    question: "Website saya disusupi judi online, apakah bisa dibersihkan?",
-    answer:
-      "Bisa. Audit awal untuk mengecek apakah website disusupi judi online gratis, lengkap dengan bukti dan cara memperbaikinya. Setelah itu tersedia layanan pembersihan, proteksi bulanan, atau pemindahan ke hosting yang lebih aman.",
-  },
-  {
-    question: "Teknologi apa yang digunakan?",
-    answer:
-      "Next.js, React, Laravel, NestJS, dan Vue.js, disesuaikan dengan kebutuhan proyek. Server dan keamanan website juga ditangani langsung.",
-  },
-  {
-    question: "Berapa lama respons setelah menghubungi?",
-    answer:
-      "Biasanya dibalas di hari yang sama, paling lambat 1x24 jam di hari kerja.",
-  },
-];
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      ...ORGANIZATION,
-      description: DESCRIPTION,
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "Layanan PT Kreasi Web Nusantara",
-        itemListElement: services.map((group) => ({
+function buildJsonLd({ groups, faq, metaDescription }: Services) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        ...ORGANIZATION,
+        description: metaDescription,
+        hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: group.category,
-          itemListElement: group.items.map((item) => ({
-            "@type": "Offer",
-            itemOffered: { "@type": "Service", name: item.name },
+          name: "Layanan PT Kreasi Web Nusantara",
+          itemListElement: groups.map((group) => ({
+            "@type": "OfferCatalog",
+            name: group.category,
+            itemListElement: group.items.map((item) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: item.name },
+            })),
           })),
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       },
-    },
-    {
-      "@type": "FAQPage",
-      mainEntity: faq.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: { "@type": "Answer", text: item.answer },
-      })),
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Jasa Pembuatan Website", item: `${SITE_URL}${PATH}` },
-      ],
-    },
-  ],
-};
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Jasa Pembuatan Website", item: `${SITE_URL}${PATH}` },
+        ],
+      },
+    ],
+  };
+}
 
-// "Konsultasi awal gratis" and the price disclaimer are covered elsewhere on the page.
-const included = terms.filter((t) => t.startsWith("Sudah termasuk") || t.startsWith("Belum termasuk"));
+export default async function JasaPembuatanWebsite() {
+  const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  // "Konsultasi awal gratis" and the price disclaimer are covered elsewhere on the page.
+  const included = services.terms.filter(
+    (t) => t.startsWith("Sudah termasuk") || t.startsWith("Belum termasuk"),
+  );
 
-export default function JasaPembuatanWebsite() {
   return (
     <div className="min-h-screen pt-24 pb-20 px-6">
-      <JsonLd data={jsonLd} />
+      <JsonLd data={buildJsonLd(services)} />
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-14 max-w-3xl">
@@ -178,7 +135,7 @@ export default function JasaPembuatanWebsite() {
             Layanan & kisaran harga
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {services.map((group) => (
+            {services.groups.map((group) => (
               <div key={group.category} className="clean-card p-6">
                 <h3 className="text-base font-semibold text-[var(--text)] mb-3">
                   {group.category}
@@ -255,7 +212,7 @@ export default function JasaPembuatanWebsite() {
 
         {/* FAQ */}
         <div className="mb-16">
-          <FaqSection items={faq} />
+          <FaqSection items={services.faq} />
         </div>
 
         {/* CTA */}

@@ -9,8 +9,9 @@ import type {
 } from "openai/resources/responses/responses";
 import { z } from "zod";
 import { WHATSAPP_URL } from "@/lib/chatbot/constants";
-import { SYSTEM_PROMPT } from "@/lib/chatbot/knowledge";
+import { buildSystemPrompt } from "@/lib/chatbot/knowledge";
 import { createRateLimiter, getClientIp } from "@/lib/rate-limit";
+import { saveLead } from "@/lib/leads";
 import { sendLeadToTelegram } from "@/lib/telegram";
 
 export const maxDuration = 30;
@@ -108,6 +109,14 @@ async function runTool(
     .slice(-6)
     .map((m) => `> ${m.content.slice(0, 300)}`)
     .join("\n");
+  await saveLead({
+    source: "chatbot",
+    name: lead.nama,
+    contact: lead.kontak,
+    need: lead.kebutuhan,
+    message: `${lead.ringkasan}\n\nPesan pengunjung:\n${visitorMessages}`,
+  });
+
   const time = new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" });
 
   const sent = await sendLeadToTelegram(
@@ -188,11 +197,12 @@ export async function POST(request: NextRequest) {
       let input: ResponseInputItem[] = messages.map((m) => ({ role: m.role, content: m.content }));
 
       try {
+        const instructions = await buildSystemPrompt();
         for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
           const events = await openai.responses.create(
             {
               model,
-              instructions: SYSTEM_PROMPT,
+              instructions,
               input,
               tools: TOOLS,
               reasoning: { effort: "low" },

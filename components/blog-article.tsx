@@ -1,13 +1,11 @@
-import { Metadata } from "next";
 import Image from "next/image";
-import { notFound } from "next/navigation";
 import { Calendar, ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
-import { getPostBySlug, getAllPostSlugs, getAllPosts } from "@/lib/markdown";
+import { getAllPosts, type BlogPost } from "@/lib/cms";
 import ArticleCard from "@/components/article-card";
 import TableOfContents from "@/components/table-of-contents";
 import { JsonLd } from "@/components/json-ld";
@@ -18,61 +16,21 @@ import {
   SITE_URL,
   absoluteUrl,
   extractFaq,
-  pageMetadata,
   sourceHost,
   toDescription,
 } from "@/lib/seo";
 
-interface BlogPostPageProps {
-  params: Promise<{ slug: string }>;
-}
-
-export async function generateMetadata({
-  params,
-}: BlogPostPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
-
-  if (!post) {
-    return { title: "Post Not Found" };
-  }
-
-  const description = toDescription(post.excerpt);
-
-  return pageMetadata({
-    title: post.title,
-    description,
-    path: `/blog/${slug}`,
-    type: "article",
-    publishedTime: post.date,
-    image: post.cover_image || undefined,
-  });
-}
-
-export async function generateStaticParams() {
-  const posts = await getAllPostSlugs();
-  return posts.map((post) => ({ slug: post.slug }));
-}
-
-export const dynamic = "force-static";
-
-export default async function BlogPostPage({ params }: BlogPostPageProps) {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
-
-  if (!post) {
-    notFound();
-  }
-
+/** A full article page. Shared by the public page and the admin preview. */
+export default async function BlogArticle({ post }: { post: BlogPost }) {
   const dateStr = new Date(post.date).toLocaleDateString("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
 
-  const postUrl = absoluteUrl(`/blog/${slug}`);
+  const postUrl = absoluteUrl(`/blog/${post.slug}`);
   const sourceDomain = sourceHost(post.source_url);
-  const faq = extractFaq(post.excerpt);
+  const faq = extractFaq(post.content);
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -80,7 +38,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         "@type": "BlogPosting",
         "@id": `${postUrl}#article`,
         headline: post.title,
-        description: toDescription(post.excerpt),
+        description: toDescription(post.content),
         image: absoluteUrl(post.cover_image || DEFAULT_OG_IMAGE),
         datePublished: post.date,
         dateModified: post.updated || post.date,
@@ -146,7 +104,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     post.source_url.includes("youtube.com") ||
     post.source_url.includes("youtu.be");
 
-  const hasToc = /^#{2,3}\s+.+$/m.test(post.excerpt);
+  const hasToc = /^#{2,3}\s+.+$/m.test(post.content);
 
   const showAiCta = Boolean(
     post.tags &&
@@ -254,7 +212,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeSlug, rehypeAutolinkHeadings]}
               >
-                {post.excerpt}
+                {post.content}
               </ReactMarkdown>
             </div>
 
@@ -282,7 +240,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </div>
 
         {/* Table of Contents */}
-        <TableOfContents content={post.excerpt} />
+        <TableOfContents content={post.content} />
       </div>
 
       {/* Related posts */}
