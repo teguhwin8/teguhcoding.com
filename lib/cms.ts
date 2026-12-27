@@ -3,6 +3,7 @@ import { getPayload, type Where } from "payload";
 import config from "@payload-config";
 import type { Media, Post as PostDoc, Project as ProjectDoc } from "@/payload-types";
 import { LOCALES, localePath, type Locale } from "@/lib/i18n";
+import { ENGLISH_POST_IMAGES, localizePostImages } from "@/lib/post-images";
 import { stripMarkdownEscapes, toDescription } from "@/lib/seo";
 
 // Dashboard edits clear these caches right away (see cms/hooks/revalidate.ts). The time limit
@@ -65,9 +66,10 @@ function firstLine(markdown: string): string {
     .trim();
 }
 
-function toSummary(doc: PostDoc): PostSummary {
+function toSummary(doc: PostDoc, locale: Locale): PostSummary {
   // Drafts can still miss their title, text or slug.
   const content = doc.content ?? "";
+  const cover = mediaUrl(doc.cover) ?? doc.coverUrl;
   return {
     slug: doc.slug ?? "",
     title: doc.title ?? "",
@@ -75,14 +77,17 @@ function toSummary(doc: PostDoc): PostSummary {
     tags: doc.tags ?? [],
     date: doc.publishedAt,
     updated: doc.revisedAt ?? undefined,
-    cover_image: mediaUrl(doc.cover) ?? doc.coverUrl ?? null,
+    cover_image: cover ? localizePostImages(locale, cover) : null,
     excerpt: firstLine(content),
     description: toDescription(content, 140),
     readingTime: readingTime(content),
   };
 }
 
-const toPost = (doc: PostDoc): BlogPost => ({ ...toSummary(doc), content: doc.content ?? "" });
+const toPost = (doc: PostDoc, locale: Locale): BlogPost => ({
+  ...toSummary(doc, locale),
+  content: localizePostImages(locale, doc.content ?? ""),
+});
 
 const livePosts = (extra: Where[] = []): Where => ({
   and: [
@@ -113,17 +118,18 @@ async function findPosts(locale: Locale, where: Where, limit = 0): Promise<PostD
 /** All live posts in one language, newest first, without their full text. */
 export const getAllPosts = unstable_cache(
   async (locale: Locale): Promise<PostSummary[]> =>
-    (await findPosts(locale, livePosts())).map(toSummary),
-  ["cms-all-posts"],
+    (await findPosts(locale, livePosts())).map((doc) => toSummary(doc, locale)),
+  // A new English image has to replace what is cached.
+  ["cms-all-posts", ENGLISH_POST_IMAGES],
   { tags: ["posts"], revalidate: REVALIDATE_SECONDS },
 );
 
 export const getPostBySlug = unstable_cache(
   async (locale: Locale, slug: string): Promise<BlogPost | null> => {
     const [doc] = await findPosts(locale, livePosts([{ slug: { equals: slug } }]), 1);
-    return doc ? toPost(doc) : null;
+    return doc ? toPost(doc, locale) : null;
   },
-  ["cms-post-by-slug"],
+  ["cms-post-by-slug", ENGLISH_POST_IMAGES],
   { tags: ["posts"], revalidate: REVALIDATE_SECONDS },
 );
 
@@ -147,7 +153,7 @@ export async function getPostPreview(locale: Locale, id: string): Promise<BlogPo
     depth: 1,
     disableErrors: true,
   });
-  return doc ? toPost(doc) : null;
+  return doc ? toPost(doc, locale) : null;
 }
 
 export async function searchPosts(locale: Locale, query: string): Promise<PostSummary[]> {
@@ -165,7 +171,7 @@ export async function searchPosts(locale: Locale, query: string): Promise<PostSu
       },
     ]),
   );
-  return docs.map(toSummary);
+  return docs.map((doc) => toSummary(doc, locale));
 }
 
 function toProject(doc: ProjectDoc, locale: Locale): Project {

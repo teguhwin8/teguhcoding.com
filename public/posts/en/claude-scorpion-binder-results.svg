@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title description">
+  <title id="title">Summary of scorpion toxin binder design results</title>
+  <desc id="description">Anthropic reported 318,484 computational designs, 211 designs tested, and 17 that met the binding criteria. Venom neutralization and efficacy in animals have not been tested.</desc>
+  <rect width="1200" height="520" rx="28" fill="#101827"/>
+  <text x="64" y="72" fill="#f3f4f6" font-family="Arial, sans-serif" font-size="28" font-weight="700">From protein design to lab results</text>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <rect x="56" y="126" width="310" height="190" rx="20" fill="#182437" stroke="#33445c"/>
+    <text x="211" y="205" fill="#74c5ff" font-size="48" font-weight="700">318,484</text>
+    <text x="211" y="250" fill="#e5e7eb" font-size="22">computational designs</text>
+    <text x="211" y="282" fill="#9ca3af" font-size="16">created during a 64-hour campaign</text>
+
+    <path d="M384 220h56m-16-16 16 16-16 16" fill="none" stroke="#8292a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="445" y="126" width="310" height="190" rx="20" fill="#182437" stroke="#33445c"/>
+    <text x="600" y="205" fill="#74c5ff" font-size="48" font-weight="700">211</text>
+    <text x="600" y="250" fill="#e5e7eb" font-size="22">designs tested for binding</text>
+    <text x="600" y="282" fill="#9ca3af" font-size="16">by a partner laboratory</text>
+
+    <path d="M773 220h56m-16-16 16 16-16 16" fill="none" stroke="#8292a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="834" y="126" width="310" height="190" rx="20" fill="#182437" stroke="#33445c"/>
+    <text x="989" y="205" fill="#ffbd70" font-size="48" font-weight="700">17</text>
+    <text x="989" y="250" fill="#e5e7eb" font-size="22">met the binder criteria</text>
+    <text x="989" y="282" fill="#9ca3af" font-size="16">each for a single toxin</text>
+  </g>
+  <rect x="56" y="360" width="1088" height="96" rx="16" fill="#29251e" stroke="#74572e"/>
+  <circle cx="94" cy="408" r="12" fill="#ffbd70"/>
+  <text x="124" y="401" fill="#ffdaab" font-family="Arial, sans-serif" font-size="19" font-weight="700">Not yet tested as an antivenom</text>
+  <text x="124" y="432" fill="#e5e7eb" font-family="Arial, sans-serif" font-size="17">Venom neutralization in cells and efficacy in animals have not been examined.</text>
+</svg>

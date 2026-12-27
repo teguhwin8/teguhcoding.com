@@ -115,6 +115,7 @@ teguhcoding.com/
 - **Belum diterjemahkan**: artikel tidak muncul di versi Inggris. Project dan Layanan & Harga memakai teks Indonesia
 - **Teks halaman**: ditulis di konstanta `TEXT` (`id` dan `en`) di file komponennya. Menambah teks berarti mengisi keduanya
 - **Halaman baru**: buat isinya di `components/pages/`, lalu tambahkan file `page.tsx` di `app/(frontend)` dan `app/(frontend-en)/en`, dan daftarkan di `app/sitemap.ts`
+- **Gambar berteks**: simpan versi Inggrisnya di `public/posts/en/` dengan nama file yang sama. Halaman Inggris otomatis memakainya untuk sampul dan gambar di isi artikel, tanpa mengubah alamat gambar di dashboard. Setelah menambah file, jalankan ulang `pnpm dev`
 - **Isi awal Inggris**: `pnpm cms:import-english` mengisi project serta Layanan & Harga yang belum diterjemahkan
 
 ### 2. AI-Powered Content Generation

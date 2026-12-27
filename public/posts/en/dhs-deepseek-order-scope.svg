@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="74" y1="42" x2="1127" y2="650" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F4EF"/>
+      <stop offset="1" stop-color="#E9EEE9"/>
+    </linearGradient>
+    <filter id="shadow" x="71" y="177" width="1058" height="401" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="7"/>
+      <feGaussianBlur stdDeviation="9"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0.08 0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0.1 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="675" rx="28" fill="url(#bg)"/>
+  <circle cx="1095" cy="76" r="147" fill="#DDE5DB" opacity=".55"/>
+  <circle cx="1095" cy="76" r="105" stroke="#AAB9AA" stroke-width="2" opacity=".4"/>
+  <text x="86" y="76" fill="#536A5D" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2.5">POLICY SUMMARY</text>
+  <text x="84" y="132" fill="#1C2922" font-family="Arial, sans-serif" font-size="40" font-weight="700">Scope of the DHS order</text>
+  <text x="86" y="163" fill="#647068" font-family="Arial, sans-serif" font-size="19">DeepSeek is removed from US civilian federal agencies' procurement and IT systems</text>
+
+  <g filter="url(#shadow)">
+    <rect x="88" y="197" width="1024" height="98" rx="18" fill="#FFFFFF"/>
+    <rect x="88" y="313" width="1024" height="111" rx="18" fill="#FFFFFF"/>
+    <rect x="88" y="442" width="1024" height="98" rx="18" fill="#FFFFFF"/>
+  </g>
+
+  <circle cx="139" cy="246" r="25" fill="#E7EEE8"/>
+  <text x="139" y="252" text-anchor="middle" fill="#42634E" font-family="Arial, sans-serif" font-size="16" font-weight="700">01</text>
+  <text x="184" y="239" fill="#26372D" font-family="Arial, sans-serif" font-size="22" font-weight="700">Civilian federal procurement</text>
+  <text x="184" y="269" fill="#68736C" font-family="Arial, sans-serif" font-size="18">Products and services from DeepSeek and its affiliates are removed from procurement.</text>
+
+  <circle cx="139" cy="368" r="25" fill="#E7EEE8"/>
+  <text x="139" y="374" text-anchor="middle" fill="#42634E" font-family="Arial, sans-serif" font-size="16" font-weight="700">02</text>
+  <text x="184" y="356" fill="#26372D" font-family="Arial, sans-serif" font-size="22" font-weight="700">Civilian agency IT systems</text>
+  <text x="184" y="386" fill="#68736C" font-family="Arial, sans-serif" font-size="18">DeepSeek, its affiliates, and third-party products developed using</text>
+  <text x="184" y="411" fill="#68736C" font-family="Arial, sans-serif" font-size="18">DeepSeek implementations must be removed from agency systems.</text>
+
+  <circle cx="139" cy="491" r="25" fill="#F6E9D9"/>
+  <text x="139" y="497" text-anchor="middle" fill="#926536" font-family="Arial, sans-serif" font-size="16" font-weight="700">03</text>
+  <text x="184" y="484" fill="#26372D" font-family="Arial, sans-serif" font-size="22" font-weight="700">Limits of the policy</text>
+  <text x="184" y="514" fill="#68736C" font-family="Arial, sans-serif" font-size="18">Not a general ban on private businesses or individual users in the US.</text>
+
+  <text x="89" y="602" fill="#738078" font-family="Arial, sans-serif" font-size="15">Source: Federal Register 2026-21447 · Yonhap News Agency</text>
+  <text x="1110" y="602" text-anchor="end" fill="#738078" font-family="Arial, sans-serif" font-size="15">Teguhcoding · October 20, 2026</text>
+</svg>

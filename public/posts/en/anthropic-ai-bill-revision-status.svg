@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title description">
+  <title id="title">Status of Anthropic's draft AI rules</title>
+  <desc id="description">Politico reported the contents of the draft on October 16. Two days later Anthony Cimino said Anthropic would clarify the preemption rules and revisit the risk thresholds. As of October 21 there was no revised text and no bill had been introduced.</desc>
+  <rect width="1200" height="560" rx="28" fill="#101827"/>
+  <text x="64" y="68" fill="#f3f4f6" font-family="Arial, sans-serif" font-size="29" font-weight="700">The draft drew criticism, but it isn't law yet</text>
+  <text x="64" y="104" fill="#9ca3af" font-family="Arial, sans-serif" font-size="17">Status of Anthropic's federal proposal as of October 21, 2026</text>
+
+  <g font-family="Arial, sans-serif">
+    <rect x="56" y="150" width="332" height="235" rx="20" fill="#182437" stroke="#33445c"/>
+    <rect x="80" y="174" width="116" height="30" rx="15" fill="#24334a"/>
+    <text x="138" y="195" fill="#74c5ff" font-size="15" font-weight="700" text-anchor="middle">OCT 16</text>
+    <text x="80" y="248" fill="#f3f4f6" font-size="24" font-weight="700">Draft reported</text>
+    <text x="80" y="286" fill="#d1d5db" font-size="17">Politico published the version</text>
+    <text x="80" y="312" fill="#d1d5db" font-size="17">shared with a small number</text>
+    <text x="80" y="338" fill="#d1d5db" font-size="17">of congressional offices.</text>
+
+    <path d="M398 266h28m-12-12 12 12-12 12" fill="none" stroke="#8292a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="434" y="150" width="332" height="235" rx="20" fill="#182437" stroke="#33445c"/>
+    <rect x="458" y="174" width="116" height="30" rx="15" fill="#24334a"/>
+    <text x="516" y="195" fill="#74c5ff" font-size="15" font-weight="700" text-anchor="middle">OCT 18</text>
+    <text x="458" y="248" fill="#f3f4f6" font-size="24" font-weight="700">Anthropic responds</text>
+    <text x="458" y="286" fill="#d1d5db" font-size="17">Wording on state authority</text>
+    <text x="458" y="312" fill="#d1d5db" font-size="17">will be updated; risk</text>
+    <text x="458" y="338" fill="#d1d5db" font-size="17">thresholds will be revisited.</text>
+
+    <path d="M776 266h28m-12-12 12 12-12 12" fill="none" stroke="#8292a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="812" y="150" width="332" height="235" rx="20" fill="#182437" stroke="#33445c"/>
+    <rect x="836" y="174" width="116" height="30" rx="15" fill="#24334a"/>
+    <text x="894" y="195" fill="#74c5ff" font-size="15" font-weight="700" text-anchor="middle">OCT 21</text>
+    <text x="836" y="248" fill="#f3f4f6" font-size="24" font-weight="700">No new rules yet</text>
+    <text x="836" y="286" fill="#d1d5db" font-size="17">The revised text isn't out and</text>
+    <text x="836" y="312" fill="#d1d5db" font-size="17">the draft hasn't been</text>
+    <text x="836" y="338" fill="#d1d5db" font-size="17">introduced as a bill.</text>
+  </g>
+
+  <rect x="56" y="420" width="1088" height="86" rx="16" fill="#29251e" stroke="#74572e"/>
+  <circle cx="94" cy="463" r="10" fill="#ffbd70"/>
+  <text x="120" y="456" fill="#ffdaab" font-family="Arial, sans-serif" font-size="18" font-weight="700">Reported draft: risk to &gt;50 people or US$1 billion in losses</text>
+  <text x="120" y="483" fill="#e5e7eb" font-family="Arial, sans-serif" font-size="16">Those figures are not law, and no change to them has been announced.</text>
+</svg>

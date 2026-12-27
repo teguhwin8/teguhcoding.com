@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Two OpenAI evaluations for rarely used programming languages</title>
+  <desc id="desc">MultiLangBench recorded an average pass rate of 26.8 percent for GPT-5.6 Sol and 87.4 percent for GPT-6 Astra across 20 languages. In the COBOL migration test, GPT-5.6 Sol scored 5.4 percent accuracy and GPT-6.1 Sol scored 86.6 percent at low reasoning.</desc>
+  <rect width="1200" height="760" rx="28" fill="#0b1220"/>
+  <text x="64" y="76" fill="#f8fafc" font-family="Arial, sans-serif" font-size="34" font-weight="700">What did OpenAI test?</text>
+  <text x="64" y="116" fill="#aab7ca" font-family="Arial, sans-serif" font-size="20">Two evaluations, with different tasks and measures</text>
+
+  <rect x="48" y="154" width="536" height="500" rx="20" fill="#121d30" stroke="#26354b"/>
+  <text x="80" y="205" fill="#f8fafc" font-family="Arial, sans-serif" font-size="25" font-weight="700">MultiLangBench</text>
+  <text x="80" y="239" fill="#aab7ca" font-family="Arial, sans-serif" font-size="17">Average tests passed when building a</text>
+  <text x="80" y="265" fill="#aab7ca" font-family="Arial, sans-serif" font-size="17">SQLite-compatible engine in 20 languages</text>
+
+  <text x="80" y="328" fill="#dbe5f3" font-family="Arial, sans-serif" font-size="18">GPT-5.6 Sol</text>
+  <rect x="250" y="302" width="245" height="36" rx="8" fill="#344258"/>
+  <rect x="250" y="302" width="66" height="36" rx="8" fill="#8290a5"/>
+  <text x="510" y="328" fill="#f8fafc" font-family="Arial, sans-serif" font-size="18" font-weight="700">26.8%</text>
+
+  <text x="80" y="398" fill="#dbe5f3" font-family="Arial, sans-serif" font-size="18">GPT-6 Luna</text>
+  <rect x="250" y="372" width="245" height="36" rx="8" fill="#344258"/>
+  <rect x="250" y="372" width="99" height="36" rx="8" fill="#58a6ff"/>
+  <text x="510" y="398" fill="#f8fafc" font-family="Arial, sans-serif" font-size="18" font-weight="700">40.3%</text>
+
+  <text x="80" y="468" fill="#dbe5f3" font-family="Arial, sans-serif" font-size="18">GPT-6 Astra</text>
+  <rect x="250" y="442" width="245" height="36" rx="8" fill="#344258"/>
+  <rect x="250" y="442" width="214" height="36" rx="8" fill="#42d392"/>
+  <text x="510" y="468" fill="#f8fafc" font-family="Arial, sans-serif" font-size="18" font-weight="700">87.4%</text>
+
+  <text x="80" y="540" fill="#aab7ca" font-family="Arial, sans-serif" font-size="16">All scores at maximum reasoning.</text>
+  <text x="80" y="570" fill="#aab7ca" font-family="Arial, sans-serif" font-size="16">These aren't COBOL migration test results.</text>
+
+  <rect x="616" y="154" width="536" height="500" rx="20" fill="#121d30" stroke="#26354b"/>
+  <text x="648" y="205" fill="#f8fafc" font-family="Arial, sans-serif" font-size="25" font-weight="700">COBOL program migration</text>
+  <text x="648" y="239" fill="#aab7ca" font-family="Arial, sans-serif" font-size="17">Accuracy at keeping program output the same</text>
+  <text x="648" y="265" fill="#aab7ca" font-family="Arial, sans-serif" font-size="17">at low reasoning</text>
+
+  <text x="648" y="328" fill="#dbe5f3" font-family="Arial, sans-serif" font-size="18">GPT-5.6 Sol</text>
+  <rect x="818" y="302" width="245" height="36" rx="8" fill="#344258"/>
+  <rect x="818" y="302" width="13" height="36" rx="6" fill="#8290a5"/>
+  <text x="1078" y="328" fill="#f8fafc" font-family="Arial, sans-serif" font-size="18" font-weight="700">5.4%</text>
+
+  <text x="648" y="398" fill="#dbe5f3" font-family="Arial, sans-serif" font-size="18">GPT-6.1 Sol</text>
+  <rect x="818" y="372" width="245" height="36" rx="8" fill="#344258"/>
+  <rect x="818" y="372" width="212" height="36" rx="8" fill="#ffbd59"/>
+  <text x="1078" y="398" fill="#f8fafc" font-family="Arial, sans-serif" font-size="18" font-weight="700">86.6%</text>
+
+  <rect x="648" y="452" width="456" height="104" rx="14" fill="#1a2940"/>
+  <text x="672" y="492" fill="#aab7ca" font-family="Arial, sans-serif" font-size="17">GPT-6.1 Sol, high reasoning</text>
+  <text x="672" y="532" fill="#f8fafc" font-family="Arial, sans-serif" font-size="28" font-weight="700">97.9% accuracy</text>
+
+  <text x="64" y="704" fill="#8d9bb0" font-family="Arial, sans-serif" font-size="16">Source: OpenAI evaluation, October 19, 2026. Results have not been independently replicated.</text>
+</svg>

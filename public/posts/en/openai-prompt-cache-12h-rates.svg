@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="590" viewBox="0 0 1200 590" role="img" aria-labelledby="title desc">
+  <title id="title">OpenAI prompt cache rates: 30 minutes and 12 hours</title>
+  <desc id="desc">The 30-minute cache writes at 1.25 times the regular input rate. The 12-hour cache writes at 2.5 times. Cache reads for both options are generally 0.1 times the input rate.</desc>
+  <rect width="1200" height="590" rx="28" fill="#f5f8fc"/>
+  <text x="72" y="86" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700">OpenAI prompt cache pricing</text>
+  <text x="72" y="128" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="20">Rates relative to one unit of regular input · GPT-5.6 and newer</text>
+
+  <rect x="72" y="174" width="500" height="296" rx="22" fill="#ffffff" stroke="#dce5ef" stroke-width="2"/>
+  <text x="108" y="222" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">30-minute TTL · default</text>
+  <text x="108" y="276" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="18">Prefix write</text>
+  <rect x="108" y="292" width="165" height="48" rx="10" fill="#2f6fed"/>
+  <text x="293" y="324" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">1.25×</text>
+  <text x="108" y="382" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="18">Cache read</text>
+  <rect x="108" y="398" width="13" height="38" rx="6" fill="#21a179"/>
+  <text x="140" y="426" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">0.1×</text>
+
+  <rect x="628" y="174" width="500" height="296" rx="22" fill="#ffffff" stroke="#dce5ef" stroke-width="2"/>
+  <text x="664" y="222" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700">12-hour TTL</text>
+  <text x="664" y="276" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="18">Prefix write</text>
+  <rect x="664" y="292" width="330" height="48" rx="10" fill="#f29a38"/>
+  <text x="1014" y="324" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">2.5×</text>
+  <text x="664" y="382" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="18">Cache read</text>
+  <rect x="664" y="398" width="13" height="38" rx="6" fill="#21a179"/>
+  <text x="696" y="426" fill="#13243a" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700">0.1×</text>
+
+  <rect x="72" y="500" width="20" height="20" rx="5" fill="#2f6fed"/>
+  <text x="104" y="517" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="17">Cache write</text>
+  <rect x="256" y="500" width="20" height="20" rx="5" fill="#21a179"/>
+  <text x="288" y="517" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="17">Cache read</text>
+  <text x="72" y="555" fill="#53647a" font-family="Inter, Arial, sans-serif" font-size="16">GPT-6.1 Sol reads: 0.05×. The 12-hour TTL raises the write cost, not the read cost.</text>
+</svg>

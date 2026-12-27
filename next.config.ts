@@ -1,7 +1,12 @@
+import { readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 
 const nextConfig: NextConfig = {
+  env: {
+    // Read by lib/post-images.ts.
+    ENGLISH_POST_IMAGES: readdirSync("public/posts/en").sort().join(","),
+  },
   async headers() {
     // Keep the admin dashboard out of search indexes without listing it in robots.txt.
     return [
