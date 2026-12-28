@@ -3,9 +3,8 @@ import { Hero } from "@/components/hero";
 import { FeaturedProjects } from "@/components/featured-projects";
 import { LatestBlog } from "@/components/latest-blog";
 import { CtaBand } from "@/components/cta-band";
-import { HomePrices } from "@/components/home-prices";
 import { WhyMe } from "@/components/why-me";
-import { getAllPosts, getProjects, getServices } from "@/lib/cms";
+import { getAllPosts, getProjects } from "@/lib/cms";
 import { JsonLd } from "@/components/json-ld";
 import { ORGANIZATION, PERSON, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
 import { LANGUAGE_TAG, localePath, type Locale, type Localized } from "@/lib/i18n";
@@ -57,18 +56,13 @@ const homeJsonLd = (locale: Locale) => ({
 });
 
 export async function HomePage({ locale }: { locale: Locale }) {
-  const [allPosts, projects, services] = await Promise.all([
-    getAllPosts(locale),
-    getProjects(locale),
-    getServices(locale),
-  ]);
+  const [allPosts, projects] = await Promise.all([getAllPosts(locale), getProjects(locale)]);
   const latestPosts = allPosts.slice(0, 9);
 
   return (
     <div>
       <JsonLd data={homeJsonLd(locale)} />
       <Hero locale={locale} />
-      <HomePrices locale={locale} services={services.groups} />
       <FeaturedProjects locale={locale} projects={projects} />
       <WhyMe locale={locale} />
       <LatestBlog locale={locale} posts={latestPosts} />

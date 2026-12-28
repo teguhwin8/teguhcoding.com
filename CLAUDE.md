@@ -70,7 +70,7 @@ teguhcoding.com/
 │   ├── footer.tsx                # Site footer
 │   ├── article-card.tsx          # Blog post card
 │   ├── page-header.tsx, section-heading.tsx # Judul halaman dan judul bagian
-│   ├── project-card.tsx, price-list.tsx, history-item.tsx, cta-band.tsx
+│   ├── project-card.tsx, history-item.tsx, cta-band.tsx
 │   ├── cover-image.tsx, article-cover.tsx # Cover artikel, dibuat otomatis kalau gambarnya tidak ada
 │   ├── featured-projects.tsx    # Project showcase
 │   ├── latest-blog.tsx          # Latest blog posts

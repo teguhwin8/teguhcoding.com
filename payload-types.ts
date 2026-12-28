@@ -487,7 +487,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Dipakai halaman jasa, beranda, dan chatbot. Chatbot hanya boleh menyebut harga dari sini.
+ * Daftar layanan, harga, dan ketentuan hanya dipakai chatbot, dan chatbot hanya boleh menyebut harga dari sini. FAQ dan deskripsi Google dipakai halaman jasa.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
@@ -497,18 +497,12 @@ export interface Service {
   groups: {
     category: string;
     items: {
-      /**
-       * Beranda mencari nama Indonesia yang diawali Landing page, Company profile, Website sekolah, dan Toko online.
-       */
       name: string;
       price: string;
       id?: string | null;
     }[];
     id?: string | null;
   }[];
-  /**
-   * Halaman jasa menampilkan yang teks Indonesianya diawali “Sudah termasuk” dan “Belum termasuk”. Chatbot memakai semuanya.
-   */
   terms?:
     | {
         text: string;
