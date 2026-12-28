@@ -43,9 +43,8 @@ export interface Project {
 }
 
 export interface Services {
-  /** `key` is the Indonesian text, which code can match on in every language. */
-  groups: { category: string; items: { key: string; name: string; price: string }[] }[];
-  terms: { key: string; text: string }[];
+  groups: { category: string; items: { name: string; price: string }[] }[];
+  terms: { text: string }[];
   faq: { question: string; answer: string }[];
   metaDescription: string;
 }
@@ -208,20 +207,13 @@ export const getProjects = unstable_cache(
 export const getServices = unstable_cache(
   async (locale: Locale): Promise<Services> => {
     const payload = await getPayload({ config });
-    const [doc, original] = await Promise.all([
-      payload.findGlobal({ slug: "services", depth: 0, locale }),
-      payload.findGlobal({ slug: "services", depth: 0, locale: "id" }),
-    ]);
+    const doc = await payload.findGlobal({ slug: "services", depth: 0, locale });
     return {
-      groups: (doc.groups ?? []).map((group, g) => ({
+      groups: (doc.groups ?? []).map((group) => ({
         category: group.category,
-        items: group.items.map(({ name, price }, i) => ({
-          key: original.groups[g].items[i].name,
-          name,
-          price,
-        })),
+        items: group.items.map(({ name, price }) => ({ name, price })),
       })),
-      terms: (doc.terms ?? []).map(({ text }, i) => ({ key: original.terms?.[i].text ?? text, text })),
+      terms: (doc.terms ?? []).map(({ text }) => ({ text })),
       faq: (doc.faq ?? []).map(({ question, answer }) => ({ question, answer })),
       metaDescription: doc.metaDescription,
     };

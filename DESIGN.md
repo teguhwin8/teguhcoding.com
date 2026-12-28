@@ -44,7 +44,7 @@ Satu font: Plus Jakarta Sans. Pakai class ukuran yang sudah ada:
 | Link | `link-action` (berdiri sendiri, dengan ikon), `link-inline` (di dalam kalimat) |
 | Judul halaman, judul bagian | `PageHeader`, `SectionHeading` |
 | Kartu, tag, status, isian | `card` + `card-link`, `tag`, `status`, `form-input` |
-| Proyek, artikel, harga | `ProjectCard`, `ArticleCard`, `PriceList` |
+| Proyek, artikel | `ProjectCard`, `ArticleCard` |
 | Pengalaman, pendidikan | `HistoryItem`, urut dari yang terbaru |
 | Tanya jawab, ajakan penutup | `FaqSection`, `CtaBand` |
 

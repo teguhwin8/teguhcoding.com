@@ -8,7 +8,7 @@ export const Services: GlobalConfig = {
   admin: {
     group: "Bisnis",
     description:
-      "Dipakai halaman jasa, beranda, dan chatbot. Chatbot hanya boleh menyebut harga dari sini.",
+      "Daftar layanan, harga, dan ketentuan hanya dipakai chatbot, dan chatbot hanya boleh menyebut harga dari sini. FAQ dan deskripsi Google dipakai halaman jasa.",
   },
   access: { read: loggedIn, update: loggedIn },
   hooks: { afterChange: [revalidateGlobal("services")] },
@@ -36,10 +36,6 @@ export const Services: GlobalConfig = {
               type: "text",
               required: true,
               localized: true,
-              admin: {
-                description:
-                  "Beranda mencari nama Indonesia yang diawali Landing page, Company profile, Website sekolah, dan Toko online.",
-              },
             },
             { name: "price", label: "Harga", type: "text", required: true, localized: true },
           ],
@@ -51,10 +47,6 @@ export const Services: GlobalConfig = {
       label: "Ketentuan",
       labels: { singular: "Ketentuan", plural: "Ketentuan" },
       type: "array",
-      admin: {
-        description:
-          "Halaman jasa menampilkan yang teks Indonesianya diawali “Sudah termasuk” dan “Belum termasuk”. Chatbot memakai semuanya.",
-      },
       fields: [{ name: "text", label: "Isi", type: "textarea", required: true, localized: true }],
     },
     {

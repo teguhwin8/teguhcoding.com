@@ -5,7 +5,6 @@ import { CtaBand } from "@/components/cta-band";
 import { FaqSection } from "@/components/faq-section";
 import { JsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/page-header";
-import { PriceList } from "@/components/price-list";
 import { SectionHeading } from "@/components/section-heading";
 import { getProjects, getServices, type Services } from "@/lib/cms";
 import { whatsappConsultUrl } from "@/lib/chatbot/constants";
@@ -16,15 +15,11 @@ const PATH = "/jasa-pembuatan-website";
 
 const TEXT = {
   id: {
-    title: "Harga Jasa Pembuatan Website & Aplikasi di Yogyakarta | Teguh Widodo",
+    title: "Jasa Pembuatan Website & Aplikasi di Yogyakarta | Teguh Widodo",
     heading: "Jasa pembuatan website dan aplikasi web",
     breadcrumb: "Jasa Pembuatan Website",
-    catalog: "Layanan PT Kreasi Web Nusantara",
     consult: "Konsultasi gratis via WhatsApp",
     portfolio: "Lihat proyek",
-    services: "Layanan dan kisaran harga",
-    disclaimer:
-      "Angka di atas kisaran. Harga final ditulis di penawaran setelah kebutuhan Anda jelas.",
     process: "Proses kerja",
     examples: "Contoh hasil kerja",
     allProjects: "Semua proyek",
@@ -49,15 +44,11 @@ const TEXT = {
     ],
   },
   en: {
-    title: "Website & Web App Development Pricing in Yogyakarta | Teguh Widodo",
+    title: "Website & Web App Development in Yogyakarta | Teguh Widodo",
     heading: "Website and web app development",
     breadcrumb: "Web Development Services",
-    catalog: "PT Kreasi Web Nusantara services",
     consult: "Free consultation on WhatsApp",
     portfolio: "See the projects",
-    services: "Services and price ranges",
-    disclaimer:
-      "The figures above are ranges in Indonesian rupiah. The final price goes in the quote once your needs are clear.",
     process: "How it works",
     examples: "Selected work",
     allProjects: "All projects",
@@ -128,25 +119,13 @@ function Intro({ locale }: { locale: Locale }) {
   );
 }
 
-function buildJsonLd(locale: Locale, { groups, faq, metaDescription }: Services) {
+function buildJsonLd(locale: Locale, { faq, metaDescription }: Services) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
         ...ORGANIZATION,
         description: metaDescription,
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: TEXT[locale].catalog,
-          itemListElement: groups.map((group) => ({
-            "@type": "OfferCatalog",
-            name: group.category,
-            itemListElement: group.items.map((item) => ({
-              "@type": "Offer",
-              itemOffered: { "@type": "Service", name: item.name },
-            })),
-          })),
-        },
       },
       {
         "@type": "FAQPage",
@@ -170,10 +149,6 @@ function buildJsonLd(locale: Locale, { groups, faq, metaDescription }: Services)
 export async function ServicesPage({ locale }: { locale: Locale }) {
   const text = TEXT[locale];
   const [services, projects] = await Promise.all([getServices(locale), getProjects(locale)]);
-  // "Konsultasi awal gratis" and the price disclaimer are covered elsewhere on the page.
-  const included = services.terms.filter(
-    ({ key }) => key.startsWith("Sudah termasuk") || key.startsWith("Belum termasuk"),
-  );
 
   return (
     <div className="page page-top">
@@ -198,24 +173,6 @@ export async function ServicesPage({ locale }: { locale: Locale }) {
       </PageHeader>
 
       <div className="space-y-14 md:space-y-24">
-        <section aria-labelledby="layanan-heading">
-          <SectionHeading id="layanan-heading" title={text.services} />
-          <div className="space-y-10 md:space-y-12">
-            {services.groups.map((group) => (
-              <div key={group.category} className="grid gap-x-8 gap-y-4 lg:grid-cols-[220px_1fr]">
-                <h3 className="t-h3 text-ink-muted lg:pt-4">{group.category}</h3>
-                <PriceList items={group.items} />
-              </div>
-            ))}
-          </div>
-          <ul className="t-small mt-8 max-w-text space-y-2 text-ink-muted">
-            <li>{text.disclaimer}</li>
-            {included.map((t) => (
-              <li key={t.key}>{t.text}</li>
-            ))}
-          </ul>
-        </section>
-
         <section aria-labelledby="proses-heading">
           <SectionHeading id="proses-heading" title={text.process} />
           <ol className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">

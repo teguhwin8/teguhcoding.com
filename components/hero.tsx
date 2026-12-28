@@ -11,7 +11,7 @@ const TEXT = {
     intro:
       "Company profile, toko online, dan website sekolah yang cepat dibuka di HP, isinya bisa Anda ubah sendiri, dan siap ditemukan di Google. Anda ngobrol langsung dengan saya, bukan lewat perantara.",
     consult: "Konsultasi gratis via WhatsApp",
-    services: "Lihat layanan & harga",
+    services: "Lihat layanan",
     photoAlt: "Teguh Widodo, web developer di Yogyakarta",
     cv: "Unduh CV",
   },
@@ -21,7 +21,7 @@ const TEXT = {
     intro:
       "Company profiles, online stores, and school websites that load fast on phones, that you can edit yourself, and that are ready to be found on Google. You talk directly to me, not to a middleman.",
     consult: "Free consultation on WhatsApp",
-    services: "See services & pricing",
+    services: "See services",
     photoAlt: "Teguh Widodo, web developer in Yogyakarta",
     cv: "Download CV",
   },
@@ -30,7 +30,7 @@ const TEXT = {
 export function Hero({ locale }: { locale: Locale }) {
   const text = TEXT[locale];
   return (
-    <section className="page grid items-center gap-12 pb-14 pt-[calc(var(--nav-height)+2rem)] md:grid-cols-[1fr_260px] md:pb-24 md:pt-[calc(var(--nav-height)+6rem)] lg:grid-cols-[1fr_300px]">
+    <section className="page grid items-center gap-12 pt-[calc(var(--nav-height)+2rem)] md:grid-cols-[1fr_260px] md:pt-[calc(var(--nav-height)+6rem)] lg:grid-cols-[1fr_300px]">
       <div>
         <p className="status">{text.status}</p>
         <h1 className="t-display mt-6">{text.headline}</h1>
