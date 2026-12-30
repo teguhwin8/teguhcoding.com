@@ -1,25 +1,5 @@
 export const projects = [
   {
-    id: 7,
-    title: "OpenWA — Kontribusi Open Source",
-    description:
-      "Fix nama kontak tersimpan di daftar chat WhatsApp, merged dan rilis di OpenWA v0.43.1",
-    longDescription:
-      "OpenWA adalah gateway WhatsApp open source yang saya pakai sendiri di server produksi. Saya menemukan daftar chat menampilkan nama profil WhatsApp, bukan nama yang tersimpan di buku alamat. Setelah menelusuri penyebabnya di kode, saya membuka issue, menulis fix beserta regression test-nya, dan mengirim pull request. Maintainer meninjau, memperkuat fix-nya, lalu merge di hari yang sama, dan perubahan itu rilis di OpenWA v0.43.1.\n\nDi hari yang sama, issue saya soal ruang database SQLite yang tidak kembali ke disk setelah retensi pesan juga diterima dan diimplementasikan maintainer sebagai compaction otomatis. Kedua issue ditutup setelah rilis, dan versi barunya sekarang berjalan di server saya sendiri.\n\nYang dikerjakan:\n  - Diagnosis bug dari data sesi nyata dan penelusuran kode\n  - Issue publik tanpa data pribadi\n  - Fix dengan regression test\n  - Pull request merged dan rilis di v0.43.1\n  - Issue retensi SQLite yang berujung fitur compaction",
-    features: [
-      "Diagnosis bug dari pemakaian produksi",
-      "Issue dan pull request publik",
-      "Regression test",
-      "Merged dan rilis di v0.43.1",
-      "Berjalan di server sendiri",
-    ],
-    image: "/openwa-contribution.png",
-    link: "/projects/openwa-contribution",
-    slug: "openwa-contribution",
-    technologies: ["TypeScript", "NestJS", "Baileys", "SQLite"],
-    demo: "https://github.com/rmyndharis/OpenWA/pull/2499",
-  },
-  {
     id: 5,
     title: "Sementigaroda Web",
     description:

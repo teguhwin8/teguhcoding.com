@@ -5,20 +5,6 @@ export const projectsEn: Record<
   string,
   { title: string; description: string; longDescription: string; features: string[] }
 > = {
-  "openwa-contribution": {
-    title: "OpenWA — Open Source Contribution",
-    description:
-      "Saved contact name fix for the WhatsApp chat list, merged and shipped in OpenWA v0.43.1",
-    longDescription:
-      "OpenWA is the open source WhatsApp gateway I run on my own production server. I noticed the chat list showed WhatsApp profile names instead of the names saved in the address book. After tracing the cause in the code, I opened an issue, wrote the fix with regression tests, and sent a pull request. The maintainer reviewed it, strengthened the fix, and merged it the same day, and the change shipped in OpenWA v0.43.1.\n\nThe same day, my issue about SQLite disk space not being returned after message retention pruning was also accepted and implemented by the maintainer as automatic compaction. Both issues were closed after the release, and the new version now runs on my own server.\n\nWhat I did:\n  - Diagnosed the bug from real session data and code reading\n  - Filed a public issue with no personal data\n  - Wrote the fix with regression tests\n  - Pull request merged and shipped in v0.43.1\n  - Retention issue that led to the compaction feature",
-    features: [
-      "Bug diagnosed from production use",
-      "Public issue and pull request",
-      "Regression tests",
-      "Merged and shipped in v0.43.1",
-      "Running on my own server",
-    ],
-  },
   sementigaroda: {
     title: "Sementigaroda Web",
     description: "A modern company website built with Next.js and Tailwind CSS",
