@@ -12,7 +12,7 @@ const TEXT = {
       "Company profile, toko online, dan website sekolah yang cepat dibuka di HP, isinya bisa Anda ubah sendiri, dan siap ditemukan di Google. Anda ngobrol langsung dengan saya, bukan lewat perantara.",
     consult: "Konsultasi gratis via WhatsApp",
     services: "Lihat layanan",
-    photoAlt: "Teguh Widodo, web developer di Yogyakarta",
+    photoAlt: "Ilustrasi kartun Teguh Widodo, web developer di Yogyakarta",
     cv: "Unduh CV",
   },
   en: {
@@ -22,7 +22,7 @@ const TEXT = {
       "Company profiles, online stores, and school websites that load fast on phones, that you can edit yourself, and that are ready to be found on Google. You talk directly to me, not to a middleman.",
     consult: "Free consultation on WhatsApp",
     services: "See services",
-    photoAlt: "Teguh Widodo, web developer in Yogyakarta",
+    photoAlt: "Cartoon illustration of Teguh Widodo, web developer in Yogyakarta",
     cv: "Download CV",
   },
 };
@@ -58,7 +58,7 @@ export function Hero({ locale }: { locale: Locale }) {
       <figure className="flex items-center gap-4 md:block">
         <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg md:aspect-[5/6] md:h-auto md:w-full">
           <Image
-            src="/teguh.jpg"
+            src="/teguh-kartun.webp"
             alt={text.photoAlt}
             fill
             sizes="(min-width: 768px) 300px, 96px"
